@@ -134,7 +134,7 @@ const StaffDetailsDrawer = ({
                             ID Card Number:
                         </Text>
                         <Text style={{ marginLeft: "8px" }}>
-                            {user?.details_id?.idCardNumber || "—"}
+                            {user?.details_id?.idCardNumber || user?.idCardNumber || "—"}
                         </Text>
                     </Col>
                     <Col span={24}>

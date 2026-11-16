@@ -217,16 +217,14 @@ function EditUser() {
 
                     {SELF_ATTENDANCE_ROLES.includes(roleValue) && (
                         <Row gutter={16}>
-                            {roleValue === 'faculty' && (
-                                <Col xs={24} md={12}>
-                                    <CustomInput
-                                        name="idCardNumber"
-                                        label="ID Card Number"
-                                        placeholder="Enter ID Card Number"
-                                        required={true}
-                                    />
-                                </Col>
-                            )}
+                            <Col xs={24} md={12}>
+                                <CustomInput
+                                    name="idCardNumber"
+                                    label="ID Card Number"
+                                    placeholder="Enter ID Card Number"
+                                    required={roleValue === ROLES.FACULTY}
+                                />
+                            </Col>
                             <Col xs={24} md={12}>
                                 <CustomInput
                                     name="fingerPrintId"
