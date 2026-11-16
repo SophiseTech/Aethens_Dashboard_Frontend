@@ -11,7 +11,7 @@ import useCourse from '@hooks/useCourse';
 import SessionStore from '@stores/SessionStore';
 import studentStore from '@stores/StudentStore';
 import userStore from '@stores/UserStore';
-import { DEFAULT_COURSE_LEVEL, DEFAULT_NUMBER_OF_INSTALLMENTS, feeOptions, ROLES } from '@utils/constants';
+import { DEFAULT_COURSE_LEVEL, DEFAULT_NUMBER_OF_INSTALLMENTS, DEFAULT_STUDENT_PASSWORD, feeOptions, ROLES } from '@utils/constants';
 import { Alert, Button, Divider, Form, message, Modal } from 'antd';
 import dayjs from 'dayjs';
 import { Typography } from 'antd';
@@ -58,7 +58,6 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
   const initialValues = {
     username: "",
     email: "",
-    password: "",
     address: "",
     course_id: "",
     DOB: null,
@@ -136,6 +135,7 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
 
   const onSubmit = async (values) => {
     values.role = ROLES.STUDENT
+    values.password = DEFAULT_STUDENT_PASSWORD
     if (user.role === ROLES.MANAGER) {
       values.center_id = user.center_id
     }
@@ -304,7 +304,6 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
             mode="tags"
             maxCount={1}
           />
-          <CustomInput label={"Password"} name={"password"} placeholder={"Password"} type='password' />
 
           <Divider />
 

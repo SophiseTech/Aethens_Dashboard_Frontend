@@ -11,7 +11,7 @@ import ProfileImageUploader from "@components/ProfileImageUploader";
 import centersStore from "@stores/CentersStore";
 import studentStore from "@stores/StudentStore";
 import userStore from "@stores/UserStore";
-import { feeOptions, ROLES } from "@utils/constants";
+import { DEFAULT_STUDENT_PASSWORD, feeOptions, ROLES } from "@utils/constants";
 import dayjs from "dayjs";
 
 const { Text } = Typography;
@@ -47,6 +47,7 @@ function EnrollModal({ open, application, onConfirm, onCancel }) {
   }, [selectedCenter, user.center_id, open]);
 
   const handleSubmit = async (values) => {
+    values.password = DEFAULT_STUDENT_PASSWORD;
     if (user.role === ROLES.MANAGER) {
       values.center_id = user.center_id;
     }
@@ -127,7 +128,6 @@ function EnrollModal({ open, application, onConfirm, onCancel }) {
           mode="tags"
           maxCount={1}
         />
-        <CustomInput label={"Password"} name={"password"} placeholder={"Password"} type="password" />
 
         <Divider />
 

@@ -67,6 +67,11 @@ const EditUserModal = ({ user, visible, onCancel, onSave, isStudentDetail = fals
       values.idCardNumber = values.idCardNumber[0] || null;
     }
 
+    // Empty password keeps the current one
+    if (!values.password) {
+      delete values.password;
+    }
+
     await onSave(values);
     form.resetFields();
   };
@@ -140,6 +145,17 @@ const EditUserModal = ({ user, visible, onCancel, onSave, isStudentDetail = fals
             placeholder="Scool / University / Company Name"
           />
         }
+        {isStudentDetail && loggedinUser.role === ROLES.ADMIN && (
+          <CustomInput
+            name="password"
+            label="New Password"
+            placeholder="Enter new password"
+            type="password"
+            required={false}
+            inputProps={{ autoComplete: "new-password" }}
+            extra="Leave empty to keep current password"
+          />
+        )}
         {isStudentDetail && (
           <CustomSelect
             name={"idCardNumber"}

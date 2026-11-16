@@ -347,6 +347,9 @@ export const DEFAULT_COURSE_LEVEL = "level1"
 // field existed. Mirrors the schema default in server/model/Courses.js.
 export const DEFAULT_NUMBER_OF_INSTALLMENTS = 6
 
+// Login password given to every newly created student; admins can change it from the student edit modal.
+export const DEFAULT_STUDENT_PASSWORD = "123"
+
 // Standard student deactivation reasons shown in the Deactivate Student modal.
 // "other" reveals a free-text field for a custom reason.
 export const STUDENT_DEACTIVATION_REASONS = [

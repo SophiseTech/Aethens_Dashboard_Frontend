@@ -8,7 +8,7 @@ import ProfileImageUploader from '@components/ProfileImageUploader';
 import centersStore from '@stores/CentersStore';
 import studentStore from '@stores/StudentStore';
 import userStore from '@stores/UserStore';
-import { feeOptions, ROLES } from '@utils/constants';
+import { DEFAULT_STUDENT_PASSWORD, feeOptions, ROLES } from '@utils/constants';
 import { Divider, Form, message, Modal, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
@@ -41,7 +41,6 @@ function AddDiplomaStudent() {
   const initialValues = {
     username: "",
     email: "",
-    password: "",
     address: "",
     DOB: null,
     phone: "",
@@ -92,6 +91,7 @@ function AddDiplomaStudent() {
 
   const onSubmit = async (values) => {
     values.role = ROLES.STUDENT
+    values.password = DEFAULT_STUDENT_PASSWORD
     values.courseType = "diploma"
     if (user.role === ROLES.MANAGER) {
       values.center_id = user.center_id
@@ -205,7 +205,6 @@ function AddDiplomaStudent() {
             mode="tags"
             maxCount={1}
           />
-          <CustomInput label={"Password"} name={"password"} placeholder={"Password"} type='password' />
 
           <Divider />
 
