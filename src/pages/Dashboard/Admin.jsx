@@ -7,14 +7,13 @@ import FeeKpis from "@pages/Dashboard/ManagerWidgets/FeeKpis";
 import billStore from "@stores/BillStore";
 import userStore from "@stores/UserStore";
 import centerStore from "@stores/CentersStore";
-import { getMonthRange, toISTDateString } from "@utils/helper";
+import useDashboardDateRange from "@hooks/useDashboardDateRange";
 import { Col, Flex, Row, DatePicker } from "antd";
-import dayjs from "dayjs";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useStore } from "zustand";
 
 function Admin() {
-  const [dateRange, setDateRange] = useState(getMonthRange(new Date()));
+  const { dateRange, pickerValue, handleDateChange } = useDashboardDateRange();
   const { getSummary } = useStore(userStore);
   const { getSummary: getBillsSummary } = useStore(billStore);
   const { selectedCenter } = useStore(centerStore);
@@ -44,25 +43,10 @@ function Admin() {
     });
   }, [dateRange, selectedCenter]);
 
-  const handleDateChange = (dates) => {
-    if (dates) {
-      const [start, end] = dates;
-      setDateRange({
-        firstDay: toISTDateString(start),
-        lastDay: toISTDateString(end),
-      });
-    } else {
-      setDateRange(getMonthRange(new Date()));
-    }
-  };
-
   return (
     <Flex vertical gap={20}>
       <DatePicker.RangePicker
-        value={[
-          dateRange?.firstDay ? dayjs(dateRange.firstDay) : null,
-          dateRange?.lastDay ? dayjs(dateRange.lastDay) : null,
-        ]}
+        value={pickerValue}
         onChange={handleDateChange}
         className="w-full tablet:w-2/3 lg:w-1/2 border-primary text-primary"
       />

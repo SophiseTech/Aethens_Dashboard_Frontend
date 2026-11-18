@@ -1,17 +1,14 @@
-import React, { useState } from 'react';
 import { Card, Row, Col, Statistic, Divider, Tag, Tooltip, Progress } from 'antd';
 import {
     ArrowUpOutlined,
     BookOutlined,
     ToolOutlined,
     InfoCircleOutlined,
-    TeamOutlined,
 } from '@ant-design/icons';
 import billStore from '@stores/BillStore';
-import userStore from '@stores/UserStore';
 import { useStore } from 'zustand';
 import { useNavigate } from 'react-router-dom';
-import EnrolledStudentsModal from '@pages/Dashboard/ManagerWidgets/EnrolledStudentsModal';
+import EnrolledStudentsCard from '@pages/Dashboard/ManagerWidgets/EnrolledStudentsCard';
 
 const fmt = (val) =>
     new Intl.NumberFormat('en-IN', {
@@ -28,11 +25,8 @@ const DANGER = '#c0392b';
 
 function FinancialSummary() {
     const { summary } = useStore(billStore);
-    const { summary: userSummary } = useStore(userStore);
     const navigate = useNavigate();
-    const [studentsModalOpen, setStudentsModalOpen] = useState(false);
 
-    const totalStudents = userSummary?.totalStudents || 0;
     const totalResult = summary?.totalResult || {};
     const totalSplit = summary?.totalSplit || {};
     const lifetimeDue = summary?.lifetimeDue || {};
@@ -66,21 +60,7 @@ function FinancialSummary() {
             <Row gutter={[16, 16]}>
                 {/* Enrolled Students */}
                 <Col xs={12} sm={8} lg={6}>
-                    <Tooltip title="View enrolled students">
-                        <Card
-                            size="small"
-                            className="border border-border text-center bg-card cursor-pointer hover:shadow-md transition-shadow"
-                            onClick={() => setStudentsModalOpen(true)}
-                        >
-                            <div className="flex flex-col items-center gap-1">
-                                <TeamOutlined style={{ color: PRIMARY, fontSize: 22 }} />
-                                <div className="text-2xl font-bold" style={{ color: PRIMARY }}>
-                                    {totalStudents.toLocaleString('en-IN')}
-                                </div>
-                                <div className="text-xs text-gray-500">Enrolled Students ↗</div>
-                            </div>
-                        </Card>
-                    </Tooltip>
+                    <EnrolledStudentsCard />
                 </Col>
 
                 {/* Total Billed */}
@@ -317,7 +297,6 @@ function FinancialSummary() {
                 </>
             ) : null}
 
-            <EnrolledStudentsModal open={studentsModalOpen} onClose={() => setStudentsModalOpen(false)} />
         </Card>
     );
 }

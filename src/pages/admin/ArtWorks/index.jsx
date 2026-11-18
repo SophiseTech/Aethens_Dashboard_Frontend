@@ -7,11 +7,15 @@ import permissions from "@utils/permissions";
 import artWorkService from "@services/ArtWork";
 import { useStore } from "zustand";
 
+const PAGE_SIZE = 10;
+
 function AdminArtWorks() {
   const { user } = useStore(userStore);
   const navigate = useNavigate();
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   const canView = permissions.adminArtWork?.view?.includes(user?.role);
   const canAdd = permissions.adminArtWork?.add?.includes(user?.role);
@@ -19,15 +23,23 @@ function AdminArtWorks() {
   const canDelete = permissions.adminArtWork?.delete?.includes(user?.role);
 
   useEffect(() => {
-    if (canView) fetchList();
-  }, [canView]);
+    if (canView) fetchList(page);
+  }, [canView, page]);
 
-  const fetchList = async () => {
+  const fetchList = async (targetPage = page) => {
     try {
       setLoading(true);
-      const res = await artWorkService.getAll();
-      const data = res?.data ?? res?.artWorks ?? (Array.isArray(res) ? res : []);
-      setList(Array.isArray(data) ? data : []);
+      const res = await artWorkService.getAll({ page: targetPage, limit: PAGE_SIZE });
+      const data = res?.artWorks ?? res?.data ?? (Array.isArray(res) ? res : []);
+      const rows = Array.isArray(data) ? data : [];
+      const totalCount = res?.total ?? rows.length;
+      // If the current page became empty (e.g. after deleting its last item), step back one page.
+      if (rows.length === 0 && targetPage > 1 && totalCount > 0) {
+        setPage(targetPage - 1);
+        return;
+      }
+      setList(rows);
+      setTotal(totalCount);
     } catch (e) {
       message.error("Failed to load art works");
     } finally {
@@ -112,7 +124,13 @@ function AdminArtWorks() {
       title="Art Works (Admin)"
       button={canAdd ? <Button type="primary" onClick={() => navigate("/admin/art-works/create")}>Add Art Work</Button> : null}
     >
-      <Table rowKey="_id" columns={columns} dataSource={list} loading={loading} pagination={{ pageSize: 10 }} />
+      <Table
+        rowKey="_id"
+        columns={columns}
+        dataSource={list}
+        loading={loading}
+        pagination={{ current: page, pageSize: PAGE_SIZE, total, onChange: setPage, showSizeChanger: false }}
+      />
     </Title>
   );
 }

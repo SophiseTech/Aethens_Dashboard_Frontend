@@ -12,6 +12,7 @@ const AcademicManager = lazy(() => import('@pages/Dashboard/AcademicManager'));
 const Student = lazy(() => import('@pages/Dashboard/Student'));
 const Manager = lazy(() => import('@pages/Dashboard/Manager'));
 const Admin = lazy(() => import('@pages/Dashboard/Admin'));
+const MediaManager = lazy(() => import('@pages/Dashboard/MediaManager'));
 const ManagerStudents = lazy(() => import('@pages/Students/ManagerStudents'));
 const MyCalendarWidget = lazy(() => import('@pages/Dashboard/Components/MyCalendarWidget'));
 
@@ -39,7 +40,7 @@ function Dashboard() {
       case ROLES.ACADEMIC_MANAGER:
         return <AcademicManager />;
       case ROLES.MEDIA_MANAGER:
-        return <Navigate to="/admin/blog-posts" replace />;
+        return <MediaManager />;
       case ROLES.PURCHASE_MANAGER:
         return <Navigate to="/purchase-manager/inventory" replace />;
       case ROLES.SALES_EXECUTIVE:
