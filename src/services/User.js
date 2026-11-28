@@ -103,9 +103,10 @@ class UserService {
     }
   }
 
-  async deactivateUsers(userId, cardReturned = false, { reason, reasonOther, deactivatedAt } = {}) {
+  // closePendingFeeBills: cancel the student's unpaid course-fee bills (material bills untouched)
+  async deactivateUsers(userId, cardReturned = false, { reason, reasonOther, deactivatedAt, closePendingFeeBills = false } = {}) {
     try {
-      await post(`/user/deactivateUser`, { userId, cardReturned, reason, reasonOther, deactivatedAt })
+      await post(`/user/deactivateUser`, { userId, cardReturned, reason, reasonOther, deactivatedAt, closePendingFeeBills })
     } catch (error) {
       handleError(error)
     }
@@ -114,6 +115,16 @@ class UserService {
   async activateUsers(userId) {
     try {
       await post(`/user/activateUser`, { userId })
+    } catch (error) {
+      handleError(error)
+    }
+  }
+
+  // Deactivation/activation history (newest first), performedBy populated with username
+  async getStatusHistory(userId) {
+    try {
+      const response = await get(`/user/${userId}/status-history`)
+      return response?.data || []
     } catch (error) {
       handleError(error)
     }

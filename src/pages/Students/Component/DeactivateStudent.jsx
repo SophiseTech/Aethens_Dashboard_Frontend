@@ -13,12 +13,15 @@ const DeactivateStudent = ({ student }) => {
   const [reason, setReason] = React.useState(undefined);
   const [reasonOther, setReasonOther] = React.useState('');
   const [deactivatedAt, setDeactivatedAt] = React.useState(dayjs());
+  // Ticked by default: an inactive student's unpaid course-fee bills are cancelled
+  const [closePendingFeeBills, setClosePendingFeeBills] = React.useState(true);
 
   const resetForm = () => {
     setCardReturned(false);
     setReason(undefined);
     setReasonOther('');
     setDeactivatedAt(dayjs());
+    setClosePendingFeeBills(true);
   };
 
   const handleDeactivateStudent = async () => {
@@ -35,6 +38,7 @@ const DeactivateStudent = ({ student }) => {
         reason,
         reasonOther: reason === 'other' ? reasonOther.trim() : undefined,
         deactivatedAt: (deactivatedAt || dayjs()).toISOString(),
+        closePendingFeeBills,
       });
       setDeactivateModalOpen(false);
       resetForm();
@@ -108,6 +112,14 @@ const DeactivateStudent = ({ student }) => {
               </Checkbox>
               <div style={{ fontSize: 12, color: '#999', marginTop: 4, marginLeft: 24 }}>
                 If checked, this card number will enter the reusable pool.
+              </div>
+            </Form.Item>
+            <Form.Item>
+              <Checkbox checked={closePendingFeeBills} onChange={(e) => setClosePendingFeeBills(e.target.checked)}>
+                Close pending course bills
+              </Checkbox>
+              <div style={{ fontSize: 12, color: '#999', marginTop: 4, marginLeft: 24 }}>
+                Unpaid course fee bills are cancelled (and voided in Zoho). Paid bills and material bills are not touched.
               </div>
             </Form.Item>
           </Form>

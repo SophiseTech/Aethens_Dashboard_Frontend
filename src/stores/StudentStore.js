@@ -342,6 +342,12 @@ const studentStore = create((set, get) => ({
       set({ loading: false });
     }
   },
+  // Deactivation/activation history of one student (not kept in the store — the drawer
+  // loads it when opened)
+  getStatusHistory: async (id) => {
+    if (!id) return [];
+    return (await userService.getStatusHistory(id)) || [];
+  },
   activateStudent: async (id) => {
     try {
       set({ loading: true });

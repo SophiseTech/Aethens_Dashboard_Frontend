@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import useStatusHistory from "@hooks/useStatusHistory";
 import {
   Drawer,
   Card,
@@ -70,6 +71,64 @@ const UserDetailsDrawer = ({
       additionalLimit: user?.details_id?.additionalLimit ?? 2,
     });
   }, [user]);
+
+  // Deactivation history: loaded only where it's shown (staff viewing a short-term student)
+  const showsSidePanel = isStudentDetail && !isDiploma && [ROLES.MANAGER, ROLES.OPERATIONS_MANAGER, ROLES.ADMIN].includes(loggedinUser.role);
+  const { history: statusHistory, loading: statusHistoryLoading } = useStatusHistory(user?._id, {
+    enabled: visible && showsSidePanel,
+    refreshKey,
+    status: currentUser?.status,
+  });
+  const statusTimeline = useMemo(() => {
+    const reasonLabel = (entry) => entry.reason === "other"
+      ? entry.reasonOther
+      : STUDENT_DEACTIVATION_REASONS.find((r) => r.value === entry.reason)?.label || entry.reason;
+    const items = statusHistory.map((entry) => {
+      const by = entry.performedBy?.username || "Not recorded";
+      if (entry.action === "activated") {
+        return {
+          color: "green",
+          children: (
+            <div style={{ fontSize: 12 }}>
+              <Text strong>Activated</Text> · {formatDate(entry.date)}
+              <div><Text type="secondary">By:</Text> {by}</div>
+            </div>
+          ),
+        };
+      }
+      return {
+        color: "red",
+        children: (
+          <div style={{ fontSize: 12 }}>
+            <Text strong>Deactivated</Text> · {formatDate(entry.effectiveDate || entry.date)}
+            <div><Text type="secondary">By:</Text> {by}</div>
+            {entry.reason && <div><Text type="secondary">Reason:</Text> {reasonLabel(entry)}</div>}
+            <div>
+              <Text type="secondary">ID card returned:</Text> {entry.cardReturned ? "Yes" : "No"}
+            </div>
+            {entry.closedPendingFeeBills && (
+              <div>
+                <Text type="secondary">Pending course bills closed:</Text> {entry.cancelledFeeBills || 0}
+              </div>
+            )}
+          </div>
+        ),
+      };
+    });
+    // Deactivated before this history existed: show what the record still has
+    if (!items.length && currentUser?.status !== "active" && currentUser?.deactivated_at) {
+      items.push({
+        color: "red",
+        children: (
+          <div style={{ fontSize: 12 }}>
+            <Text strong>Deactivated</Text> · {formatDate(currentUser.deactivated_at)}
+            <div><Text type="secondary">By:</Text> Not recorded</div>
+          </div>
+        ),
+      });
+    }
+    return items;
+  }, [statusHistory, currentUser?.status, currentUser?.deactivated_at]);
 
   const handleLimitChange = (field, value) => {
     setLimits(prev => ({ ...prev, [field]: value }));
@@ -224,6 +283,16 @@ const UserDetailsDrawer = ({
                   </Row>
                 </Card>
               )}
+              <Card bordered={false} style={{ boxShadow: "none", background: "transparent", marginTop: 8 }}>
+                <Title level={5} style={{ marginBottom: "16px" }}>Deactivation History</Title>
+                {statusHistoryLoading ? (
+                  <LoadingOutlined />
+                ) : statusTimeline.length ? (
+                  <Timeline items={statusTimeline} />
+                ) : (
+                  <Text type="secondary" style={{ fontSize: 12 }}>Never deactivated</Text>
+                )}
+              </Card>
             </Col>
           )}
           <Col span={isStudentDetail && !isDiploma && [ROLES.MANAGER, ROLES.ADMIN, ROLES.OPERATIONS_MANAGER].includes(loggedinUser.role) ? 14 : 24}>
