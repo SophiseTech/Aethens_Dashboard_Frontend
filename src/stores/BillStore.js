@@ -1,5 +1,6 @@
 
 import billService from "@/services/Bills"
+import { FeeService } from "@services/Fee"
 import userStore from "@stores/UserStore"
 import handleInternalError from "@utils/handleInternalError"
 import handleSuccess from "@utils/handleSuccess"
@@ -79,6 +80,28 @@ const billStore = create((set, get) => ({
         set({ bills: updatedBills, ...syncSelectedBill(get, bill) })
         handleSuccess("Bill Updated Succesfully")
       }
+    } catch (error) {
+      handleInternalError(error)
+    } finally {
+      set({ createLoading: false })
+    }
+  },
+  // Course fee bills are paid through the fee endpoint so the student's fee plan
+  // (paid amount, balance, due status) stays in step with the bill
+  markCourseBillPaid: async (id, payload) => {
+    try {
+      set({ createLoading: true })
+      if (!id) throw new Error("Bad Data")
+      await FeeService.markAsPaid(id, payload)
+      const bill = await billService.getBillById(id)
+      const { bills } = get()
+      if (bill) {
+        set({
+          ...(bills ? { bills: bills.map(item => (item._id === bill._id ? bill : item)) } : {}),
+          ...syncSelectedBill(get, bill),
+        })
+      }
+      handleSuccess("Payment recorded")
     } catch (error) {
       handleInternalError(error)
     } finally {

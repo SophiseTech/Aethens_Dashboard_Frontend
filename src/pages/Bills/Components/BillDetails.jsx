@@ -44,7 +44,7 @@ function BillDetails() {
   const { selectedCenter } = useStore(centersStore);
   const nav = useNavigate();
   const invoiceRef = useRef(null);
-  const { finalizeBill, resyncZoho, updateTransactionId, getZohoOrgConfig, zohoOrgConfig, selectedBill, selectedBillLoading, getBillById } = billStore();
+  const { finalizeBill, resyncZoho, updateTransactionId, getZohoOrgConfig, zohoOrgConfig, selectedBill, selectedBillLoading, getBillById, markCourseBillPaid } = billStore();
   const [lineItems, setLineItems] = useState([]);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -122,6 +122,11 @@ function BillDetails() {
   };
 
   const handleRecordPayment = async (values) => {
+    if (id && bill?.subject === "course") {
+      // Keeps the student's fee plan in step (a plain bill edit would not)
+      await markCourseBillPaid(id, { payment_date: values.payment_date, payment_method: values.payment_method, transaction_id: values.transaction_id || undefined });
+      return;
+    }
     if (id && bill) {
       editBill(id, { status: "paid", payment_date: values.payment_date, payment_method: values.payment_method, transaction_id: values.transaction_id || undefined });
       // Backend automatically deducts inventory when marking materials as collected

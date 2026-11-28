@@ -20,7 +20,9 @@ const TYPE_OPTIONS = [
   { value: 'registration', label: 'Registration' },
 ];
 
-function InstallmentManager({ feeAccountId, visible, onCancel, onSaved }) {
+// oneTime: a single/partial plan — its one due can be adjusted but not deleted, and no
+// installments are added (the amount edited excludes the registration fee part)
+function InstallmentManager({ feeAccountId, visible, onCancel, onSaved, oneTime = false }) {
   const { feeDetails, loading, getFeeDetailsByStudent, updateInstallment, addInstallment, deleteInstallment } = useStore(feeStore);
   const { user } = useStore(userStore);
 
@@ -223,24 +225,26 @@ function InstallmentManager({ feeAccountId, visible, onCancel, onSaved }) {
             >
               Edit
             </Button>
-            <Popconfirm
-              title="Delete this installment?"
-              description="This will reduce the total fee amount."
-              onConfirm={() => handleDelete(record)}
-              okText="Delete"
-              okButtonProps={{ danger: true }}
-              cancelText="Cancel"
-            >
-              <Button
-                size="small"
-                danger
-                icon={<DeleteOutlined />}
-                loading={deletingId === record._id}
-                disabled={!!editingId}
+            {!oneTime && (
+              <Popconfirm
+                title="Delete this installment?"
+                description="This will reduce the total fee amount."
+                onConfirm={() => handleDelete(record)}
+                okText="Delete"
+                okButtonProps={{ danger: true }}
+                cancelText="Cancel"
               >
-                Delete
-              </Button>
-            </Popconfirm>
+                <Button
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  loading={deletingId === record._id}
+                  disabled={!!editingId}
+                >
+                  Delete
+                </Button>
+              </Popconfirm>
+            )}
           </Space>
         );
       },
@@ -250,11 +254,11 @@ function InstallmentManager({ feeAccountId, visible, onCancel, onSaved }) {
   return (
     <>
       <Modal
-        title="Manage Installments"
+        title={oneTime ? 'Adjust Due (course fee part, excl. registration fee)' : 'Manage Installments'}
         open={visible}
         onCancel={onCancel}
         footer={
-          canEdit ? (
+          canEdit && !oneTime ? (
             <Button
               type="primary"
               icon={<PlusOutlined />}

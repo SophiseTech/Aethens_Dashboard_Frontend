@@ -204,6 +204,7 @@ export const BILL_STATUS = {
   PAID: 'paid',
   UNPAID: 'unpaid',
   MIGRATION_CLOSED: 'migration_closed',
+  VOIDED: 'voided',
 };
 
 export const BILL_STATUS_TAGS = {
@@ -211,6 +212,7 @@ export const BILL_STATUS_TAGS = {
   [BILL_STATUS.PAID]: { label: 'Paid', color: 'green' },
   [BILL_STATUS.UNPAID]: { label: 'Unpaid', color: 'orange' },
   [BILL_STATUS.MIGRATION_CLOSED]: { label: 'Closed', color: 'red' },
+  [BILL_STATUS.VOIDED]: { label: 'Voided', color: 'red' },
 };
 
 export const age_categories = [

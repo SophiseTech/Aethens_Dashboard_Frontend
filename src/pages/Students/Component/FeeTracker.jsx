@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, lazy, Suspense } from 'react';
 import dayjs from 'dayjs';
-import { Modal, Table, Spin, Alert, Row, Col, Statistic, Tag, Button, InputNumber, Form, DatePicker, Select, Card, Checkbox, Space, Divider, Flex, Popconfirm, message } from 'antd';
-import { WalletOutlined, DollarOutlined, CheckCircleOutlined, FileDoneOutlined, CheckSquareOutlined, PrinterOutlined, ReloadOutlined, SettingOutlined } from '@ant-design/icons';
+import { Modal, Table, Spin, Alert, Row, Col, Statistic, Tag, Button, InputNumber, Form, DatePicker, Select, Card, Checkbox, Space, Divider, Flex, Popconfirm, Tooltip, message } from 'antd';
+import { WalletOutlined, DollarOutlined, CheckCircleOutlined, FileDoneOutlined, CheckSquareOutlined, PrinterOutlined, ReloadOutlined, SettingOutlined, EditOutlined, RollbackOutlined } from '@ant-design/icons';
 import { useStore } from 'zustand';
 import feeStore from '@stores/FeeStore';
 import { formatDate, toISTStartOfDayISO } from '@utils/helper';
@@ -12,6 +12,10 @@ import { paymentMethods } from '@utils/constants';
 import permissions from '@utils/permissions';
 import userStore from '@stores/UserStore';
 import InstallmentManager from './InstallmentManager';
+import FeeCollectModal from './FeeCollectModal';
+import FeePlanEditModal from './FeePlanEditModal';
+import useFeePlan from '@hooks/useFeePlan';
+import { duePaid, dueRemaining, dueStatusTag, dueTotal } from '@utils/feeDues';
 
 // Lazy: pulls in @react-pdf (~1.3 MB) only when an invoice is opened
 const InvoicePdfPreview = lazy(() => import('@pages/Students/Component/InvoicePdfPreview'));
@@ -32,9 +36,7 @@ const FeeTracker = ({ student, visible, onCancel }) => {
     error,
     getFeeDetailsByStudent,
     markAsPaid,
-    markPartialPayment,
     generateInstallmentBill,
-    generatePartialBalanceBill,
     markInstallmentAsPaid,
     recreateInstallments,
     addAdditionalFee,
@@ -59,24 +61,12 @@ const FeeTracker = ({ student, visible, onCancel }) => {
   const isInstallment = feeDetails?.feeAccount?.isInstallment;
   const hasFeeAccount = feeDetails?.feeAccount;
   const [showAllInstallments, setShowAllInstallments] = useState(false);
-
-  // Build items array for partial payments
-  const partialItems = useMemo(() => {
-    if (!feeDetails || !isPartialPayment) return [];
-    const items = sortByDueDate(feeDetails.feeAccount?.installments);
-    // Use summary.balance (derived from paid bills) rather than the raw DB field
-    // which can be stale when the initial paidAmount was set on account creation.
-    const remainingBalance = feeDetails.summary?.balance ?? 0;
-    if (remainingBalance > 0) {
-      items.push({
-        _id: 'balance',
-        isBalance: true,
-        amount: remainingBalance,
-        status: 'pending'
-      });
-    }
-    return items;
-  }, [feeDetails, isPartialPayment]);
+  const canEditFees = permissions.fee_tracker.edit.includes(user?.role);
+  const feePlan = useFeePlan({
+    feeDetails,
+    student,
+    onChanged: () => student?._id && getFeeDetailsByStudent(student._id),
+  });
 
   // Separate installments into current/past months and upcoming months
   const installments = useMemo(() => {
@@ -148,33 +138,19 @@ const FeeTracker = ({ student, visible, onCancel }) => {
   const handlePaymentSubmit = async () => {
     try {
       const values = await form.validateFields();
-      if (isPartialPayment) {
-        const payload = {
-          paidAmount: values.paidAmount,
-          bill_id: selectedBill._id,
-          payment_method: values.payment_method,
-          payment_date: values.payment_date ? toISTStartOfDayISO(values.payment_date) : undefined,
-          transaction_id: values.transaction_id,
-          useWallet,
-          walletDeduction,
-          excessPayment,
-          newWalletBalance: walletBalance + excessPayment - walletDeduction,
-          walletId: student?.wallet?._id || null,
-        };
-        await markPartialPayment(feeDetails.feeAccount._id, payload);
-      } else {
-        const payload = {
-          payment_method: values.payment_method,
-          payment_date: values.payment_date ? toISTStartOfDayISO(values.payment_date) : undefined,
-          transaction_id: values.transaction_id,
-          useWallet,
-          walletDeduction,
-          excessPayment,
-          newWalletBalance: walletBalance + excessPayment - walletDeduction,
-          walletId: student?.wallet?._id || null,
-        };
-        await markAsPaid(selectedBill._id, payload);
-      }
+      // Pays an issued invoice in full. Part payments on a partial plan go through
+      // Collect Payment instead (one invoice per payment).
+      const payload = {
+        payment_method: values.payment_method,
+        payment_date: values.payment_date ? toISTStartOfDayISO(values.payment_date) : undefined,
+        transaction_id: values.transaction_id,
+        useWallet,
+        walletDeduction,
+        excessPayment,
+        newWalletBalance: walletBalance + excessPayment - walletDeduction,
+        walletId: student?.wallet?._id || null,
+      };
+      await markAsPaid(selectedBill._id, payload);
       setPaymentModal(false);
       refreshFeeDetails();
       form.resetFields();
@@ -190,8 +166,11 @@ const FeeTracker = ({ student, visible, onCancel }) => {
     const map = new Map();
     if (!feeDetails?.bills || !feeDetails?.feeAccount?.installments) return map;
 
-    // Use a cloned array so we can remove matched bills and prevent duplicate mappings
-    const availableBills = [...feeDetails.bills];
+    // Use a cloned array so we can remove matched bills and prevent duplicate mappings.
+    // Voided and migration-closed bills no longer count as an installment's invoice.
+    const availableBills = feeDetails.bills.filter(
+      (bill) => ![BILL_STATUS.VOIDED, BILL_STATUS.MIGRATION_CLOSED].includes(bill.status)
+    );
 
     feeDetails.feeAccount.installments.forEach((installment) => {
       const instDate = new Date(installment.month);
@@ -269,15 +248,6 @@ const FeeTracker = ({ student, visible, onCancel }) => {
     }
   };
 
-  const handleGeneratePartialBill = async () => {
-    try {
-      await generatePartialBalanceBill(feeDetails.feeAccount._id);
-      message.success('Balance bill generated successfully');
-      refreshFeeDetails();
-    } catch (err) {
-      message.error(err?.message || 'Failed to generate bill');
-    }
-  };
   const handleRecreateInstallments = async () => {
     try {
       await recreateInstallments(student._id);
@@ -331,6 +301,87 @@ const FeeTracker = ({ student, visible, onCancel }) => {
     }
   };
 
+  // Void a course bill: a paid one is reversed (amount taken back off the plan), an unpaid
+  // due invoice is cancelled. Bills are never deleted.
+  const renderReverseButton = (bill) => {
+    if (!canEditFees || bill.subject !== 'course') return null;
+    const isPaid = bill.status === BILL_STATUS.PAID;
+    if (!isPaid && !(bill.status === BILL_STATUS.UNPAID && bill.installmentId)) return null;
+    return (
+      <Popconfirm
+        title={isPaid ? 'Reverse this collection?' : 'Cancel this invoice?'}
+        description={
+          <div style={{ maxWidth: 280 }}>
+            {isPaid
+              ? `Invoice ${bill.center_initial || ''}${bill.invoiceNo} (₹${bill.total?.toFixed(2)}) will be voided and the amount added back to the balance. Collect again with the correct amount.`
+              : `Invoice ${bill.center_initial || ''}${bill.invoiceNo} will be voided. The due stays open for collection.`}
+          </div>
+        }
+        onConfirm={() => feePlan.reverseBill(bill)}
+        okText={isPaid ? 'Reverse' : 'Cancel invoice'}
+        cancelText="Keep"
+        okButtonProps={{ danger: true }}
+      >
+        <Button size="small" danger icon={<RollbackOutlined />}>
+          {isPaid ? 'Reverse' : 'Cancel'}
+        </Button>
+      </Popconfirm>
+    );
+  };
+
+  // Columns for SINGLE / PARTIAL plans — their one due, with what's collected and left
+  const oneTimeDueColumns = [
+    {
+      title: 'Due On',
+      dataIndex: 'month',
+      key: 'month',
+      render: (date) => formatDate(date),
+    },
+    {
+      title: 'Fee',
+      key: 'total',
+      render: (_, record) => `₹${dueTotal(record).toFixed(2)}`,
+    },
+    {
+      title: 'Collected',
+      key: 'paid',
+      render: (_, record) => `₹${duePaid(record).toFixed(2)}`,
+    },
+    {
+      title: 'Left',
+      key: 'remaining',
+      render: (_, record) => `₹${dueRemaining(record).toFixed(2)}`,
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      render: (_, record) => {
+        const tag = dueStatusTag(record);
+        return <Tag color={tag.color}>{tag.label}</Tag>;
+      },
+    },
+    {
+      title: 'Actions',
+      key: 'action',
+      render: (_, record) => {
+        if (!canEditFees || !feePlan.canCollect(record)) return null;
+        const openInvoice = feePlan.openInvoiceFor(record);
+        return (
+          <Space>
+            <Button type="primary" size="small" icon={<DollarOutlined />} onClick={() => feePlan.openCollect(record)}>
+              {feePlan.isPartialPlan ? 'Collect Payment' : 'Collect'}
+            </Button>
+            {!openInvoice && (
+              <Button size="small" icon={<FileDoneOutlined />} onClick={() => feePlan.sendInvoice(record)} loading={feePlan.submitting}>
+                Send Invoice
+              </Button>
+            )}
+          </Space>
+        );
+      },
+    },
+  ];
+
   // Columns for INSTALLMENT fee accounts — shows installments, not bills
   const installmentColumns = [
     {
@@ -347,9 +398,9 @@ const FeeTracker = ({ student, visible, onCancel }) => {
     },
     {
       title: 'Amount',
-      dataIndex: 'amount',
       key: 'amount',
-      render: (amt) => `₹${amt?.toFixed(2)}`,
+      // amount + the reg fee folded into it (diploma installment #1)
+      render: (_, record) => `₹${dueTotal(record).toFixed(2)}`,
     },
     {
       title: 'Invoice No.',
@@ -413,6 +464,7 @@ const FeeTracker = ({ student, visible, onCancel }) => {
                   View / Print
                 </Button>
               )}
+              {bill?.status === BILL_STATUS.PAID && renderReverseButton(bill)}
             </Space>
           );
         }
@@ -431,17 +483,28 @@ const FeeTracker = ({ student, visible, onCancel }) => {
               </Button>
             )}
 
-            {/* If no bill exists yet, show Generate Bill */}
+            {/* No invoice yet: collect directly (creates the paid invoice), or send an
+                invoice first for a student who wants one before paying */}
             {!bill && (
-              <Button
-                type="default"
-                size="small"
-                icon={<FileDoneOutlined />}
-                onClick={() => handleGenerateInstallmentBill(record)}
-                loading={loading}
-              >
-                Generate Bill
-              </Button>
+              <>
+                <Button
+                  type="primary"
+                  size="small"
+                  icon={<DollarOutlined />}
+                  onClick={() => feePlan.openCollect(record)}
+                >
+                  Collect
+                </Button>
+                <Button
+                  type="default"
+                  size="small"
+                  icon={<FileDoneOutlined />}
+                  onClick={() => handleGenerateInstallmentBill(record)}
+                  loading={loading}
+                >
+                  Send Invoice
+                </Button>
+              </>
             )}
 
             {/* Mark installment as paid directly (no bill) — only shown when no bill has been generated yet */}
@@ -474,107 +537,7 @@ const FeeTracker = ({ student, visible, onCancel }) => {
     },
   ];
 
-  // Columns for PARTIAL fee accounts - history of payments and a single balance
-  const partialColumns = [
-    {
-      title: 'No.',
-      key: 'index',
-      render: (_, __, index) => index + 1,
-      width: 50,
-    },
-    {
-      title: 'Date/Month',
-      dataIndex: 'month',
-      key: 'month',
-      render: (date, record) => record.isBalance ? 'Remaining Balance' : formatDate(date, 'MMM DD YYYY'),
-    },
-    {
-      title: 'Amount',
-      dataIndex: 'amount',
-      key: 'amount',
-      render: (amt) => `₹${amt?.toFixed(2)}`,
-    },
-    {
-      title: 'Invoice No.',
-      key: 'invoiceNo',
-      render: (_, record) => {
-        if (record.isBalance) {
-          // Unpaid bill check for balance
-          const unpaidBill = feeDetails?.bills?.find(b => b.status === "unpaid" && b.subject === 'course');
-          return unpaidBill ? `${unpaidBill.center_initial || ''}${unpaidBill.invoiceNo}` : '—';
-        }
-        // Historical check
-        const bill = getBillForInstallment(record);
-        return bill ? `${bill.center_initial || ''}${bill.invoiceNo}` : '—';
-      },
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      render: (_, record) => {
-        if (record.isBalance) {
-          return <Tag color="blue">Pending</Tag>;
-        }
-        return <Tag color="green">Paid</Tag>;
-      },
-    },
-    {
-      title: 'Actions',
-      key: 'action',
-      render: (_, record) => {
-        if (!record.isBalance) {
-          const historicalBill = getBillForInstallment(record);
-          return (
-            <Space>
-              <Tag color="green" icon={<CheckCircleOutlined />}>Paid</Tag>
-              {historicalBill && (
-                <Button
-                  type="primary"
-                  size="small"
-                  ghost
-                  icon={<PrinterOutlined />}
-                  onClick={() => setViewBill(historicalBill)}
-                >
-                  View / Print
-                </Button>
-              )}
-            </Space>
-          );
-        }
-
-        if (!permissions.fee_tracker.edit.includes(user?.role)) return null;
-
-        const unpaidBill = feeDetails?.bills?.find(b => b.status === "unpaid" && b.subject === 'course');
-
-        return (
-          <Space>
-            {unpaidBill ? (
-              <Button
-                type="primary"
-                size="small"
-                icon={<CheckSquareOutlined />}
-                onClick={() => handleMarkAsPaid(unpaidBill)}
-              >
-                Mark Bill Paid
-              </Button>
-            ) : (
-              <Button
-                type="default"
-                size="small"
-                icon={<FileDoneOutlined />}
-                onClick={handleGeneratePartialBill}
-                loading={loading}
-              >
-                Generate Bill
-              </Button>
-            )}
-          </Space>
-        );
-      },
-    },
-  ];
-
-  // Columns for SINGLE / PARTIAL fee accounts — shows bills
+  // Invoices & receipts of the plan (every collection is its own paid invoice)
   const billColumns = [
     {
       title: 'No.',
@@ -620,29 +583,35 @@ const FeeTracker = ({ student, visible, onCancel }) => {
 
         if (record.status === BILL_STATUS.PAID) {
           return (
-            <Button
-              type="primary"
-              size="small"
-              ghost
-              icon={<PrinterOutlined />}
-              onClick={() => setViewBill(record)}
-            >
-              View / Print
-            </Button>
+            <Space>
+              <Button
+                type="primary"
+                size="small"
+                ghost
+                icon={<PrinterOutlined />}
+                onClick={() => setViewBill(record)}
+              >
+                View / Print
+              </Button>
+              {renderReverseButton(record)}
+            </Space>
           );
         }
 
-        // Draft bills must be finalized first; migration-closed bills are cancelled
+        // Draft bills must be finalized first; migration-closed and voided bills are cancelled
         if (record.status !== BILL_STATUS.UNPAID) return null;
 
         return (
-          <Button
-            type="primary"
-            size="small"
-            onClick={() => handleMarkAsPaid(record)}
-          >
-            Mark as Paid
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => handleMarkAsPaid(record)}
+            >
+              Mark as Paid
+            </Button>
+            {renderReverseButton(record)}
+          </Space>
         );
       },
     },
@@ -718,13 +687,29 @@ const FeeTracker = ({ student, visible, onCancel }) => {
                       )
                     )
                   )}
-                  {isInstallment && permissions.fee_tracker.edit.includes(user?.role) && (
+                  {hasFeeAccount && canEditFees && (
+                    <Tooltip
+                      title={feePlan.planLocked
+                        ? 'Payments are already collected, so the type and fee can no longer be changed. Adjust unpaid dues, or reverse the collection first.'
+                        : 'Fix a wrong fee type or amount entered at registration'}
+                    >
+                      <Button
+                        icon={<EditOutlined />}
+                        size="small"
+                        disabled={feePlan.planLocked}
+                        onClick={feePlan.openPlanEditor}
+                      >
+                        Edit Fee Plan
+                      </Button>
+                    </Tooltip>
+                  )}
+                  {(isInstallment || feePlan.isOneTimePlan) && canEditFees && (
                     <Button
                       icon={<SettingOutlined />}
                       size="small"
                       onClick={() => setInstallmentManagerOpen(true)}
                     >
-                      Manage Installments
+                      {isInstallment ? 'Manage Installments' : 'Adjust Due'}
                     </Button>
                   )}
                   {permissions.fee_tracker.edit.includes(user?.role) && (
@@ -765,7 +750,7 @@ const FeeTracker = ({ student, visible, onCancel }) => {
               <>
                 <Alert
                   message="Installment Fee Account"
-                  description="Bills are generated per installment. Use 'Generate Bill' to create an invoice, or 'Mark Paid' to directly mark an installment as paid without generating an invoice."
+                  description="Use 'Collect' when the student pays — it records the payment and creates its invoice. 'Send Invoice' raises an unpaid invoice first, for students who need one before paying."
                   type="info"
                   showIcon
                   style={{ marginBottom: 16 }}
@@ -790,21 +775,26 @@ const FeeTracker = ({ student, visible, onCancel }) => {
                   </div>
                 )}
               </>
-            ) : isPartialPayment ? (
+            ) : feePlan.isOneTimePlan ? (
               <>
                 <Alert
-                  message="Partial Fee Account"
-                  description="Generate a bill to pay your remaining balance. The history of paid partial payments will be displayed."
+                  message={isPartialPayment ? 'Partial Fee Plan' : 'One Time Fee Plan'}
+                  description={isPartialPayment
+                    ? "Use 'Collect Payment' each time the student pays any amount — every payment gets its own invoice."
+                    : "Use 'Collect' when the student pays — it records the payment and creates the invoice."}
                   type="info"
                   showIcon
                   style={{ marginBottom: 16 }}
                 />
                 <Table
-                  columns={partialColumns}
-                  dataSource={partialItems}
+                  columns={oneTimeDueColumns}
+                  dataSource={feePlan.dues}
                   rowKey="_id"
                   size="small"
+                  pagination={false}
                 />
+                <Divider orientation="left">Invoices & Receipts</Divider>
+                <Table columns={billColumns} dataSource={feePlan.courseBills} rowKey="_id" size="small" />
               </>
             ) : (
               <Table columns={billColumns} dataSource={feeDetails.bills} rowKey="_id" />
@@ -1085,6 +1075,26 @@ const FeeTracker = ({ student, visible, onCancel }) => {
         visible={installmentManagerOpen}
         onCancel={() => setInstallmentManagerOpen(false)}
         onSaved={refreshFeeDetails}
+        oneTime={feePlan.isOneTimePlan}
+      />
+
+      <FeeCollectModal
+        open={Boolean(feePlan.collectTarget)}
+        due={feePlan.collectTarget}
+        remaining={feePlan.collectRemaining}
+        allowPartial={feePlan.isPartialPlan}
+        walletBalance={walletBalance}
+        submitting={feePlan.submitting}
+        onSubmit={feePlan.submitCollect}
+        onCancel={feePlan.closeCollect}
+      />
+
+      <FeePlanEditModal
+        open={feePlan.planEditorOpen}
+        initialValues={feePlan.planInitialValues}
+        submitting={feePlan.submitting}
+        onSubmit={feePlan.submitPlan}
+        onCancel={feePlan.closePlanEditor}
       />
 
       {/* Create Fee Account / Recreate Installments Modal */}

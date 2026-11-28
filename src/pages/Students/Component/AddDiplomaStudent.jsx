@@ -4,11 +4,12 @@ import CustomForm from '@components/form/CustomForm';
 import CustomInput from '@components/form/CustomInput';
 import CustomSelect from '@components/form/CustomSelect';
 import CustomSubmit from '@components/form/CustomSubmit';
+import FeePlanFields from '@components/form/FeePlanFields';
 import ProfileImageUploader from '@components/ProfileImageUploader';
 import centersStore from '@stores/CentersStore';
 import studentStore from '@stores/StudentStore';
 import userStore from '@stores/UserStore';
-import { DEFAULT_STUDENT_PASSWORD, feeOptions, ROLES } from '@utils/constants';
+import { DEFAULT_STUDENT_PASSWORD, ROLES } from '@utils/constants';
 import { Divider, Form, message, Modal, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
@@ -115,26 +116,6 @@ function AddDiplomaStudent() {
 
   const centerOptions = useMemo(() => centers?.map(center => ({ label: center.center_name, value: center._id })), [centers])
 
-  const getFieldsByFeeType = (feeType) => {
-    switch (feeType) {
-      case "monthly":
-        return (
-          <>
-            <CustomDatePicker name={"start_date"} label={"Installment Start Date"} className='w-full' />
-            <CustomInput name={"numberOfInstallments"} label={"Number of installments"} />
-          </>
-        )
-      case "single":
-        return (
-          <>
-            <CustomInput name={"discountAmount"} label={"Discount Amount"} />
-          </>
-        )
-      default:
-        break;
-    }
-  }
-
   return (
     <>
       <Tooltip title="Enroll Diploma Student">
@@ -208,10 +189,7 @@ function AddDiplomaStudent() {
 
           <Divider />
 
-          <CustomInput name={"total_course_fee"} label={"Total Course Fee"} />
-          <CustomSelect name={"type"} options={feeOptions} label={"Payment Method"} />
-          {getFieldsByFeeType(feeType)}
-          <CustomInput name={"reg_fee"} label={"Total Registration Fee (Exc. Tax)"} type='number' placeholder={'3500'} />
+          <FeePlanFields feeType={feeType} showInvoiceNote />
 
           <CustomSubmit className='bg-primary' label='Enroll' loading={loading} />
         </CustomForm>

@@ -11,6 +11,18 @@ export const FeeService = {
   markPartialPayment: (feeAccountId, payload) => {
     return post(`/fees/${feeAccountId}/mark-payment`, payload);
   },
+  // Fee plan flow: collect money against a due (creates a paid bill)
+  collectPayment: (feeAccountId, payload) => {
+    return post(`/fees/${feeAccountId}/collect`, payload);
+  },
+  // Rewrite the plan (type / fee / installments) while nothing has been collected
+  updateFeePlan: (feeAccountId, payload) => {
+    return put(`/fees/${feeAccountId}/plan`, payload);
+  },
+  // Void a course fee bill: reverses a collection, or cancels an unpaid due invoice
+  reverseCollection: (billId, payload = {}) => {
+    return post(`/fees/bill/${billId}/reverse`, payload);
+  },
   getUnpaidReport: (filters = {}) => {
     return post(`/fees/unpaid-report`, { filters });
   },

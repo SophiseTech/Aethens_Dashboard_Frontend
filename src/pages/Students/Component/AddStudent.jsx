@@ -4,6 +4,7 @@ import CustomForm from '@components/form/CustomForm';
 import CustomInput from '@components/form/CustomInput';
 import CustomSelect from '@components/form/CustomSelect';
 import CustomSubmit from '@components/form/CustomSubmit';
+import FeePlanFields from '@components/form/FeePlanFields';
 import SessionDateSelector from '@components/form/SessionDateSelector';
 import ProfileImageUploader from '@components/ProfileImageUploader';
 import centersStore from '@stores/CentersStore';
@@ -11,7 +12,7 @@ import useCourse from '@hooks/useCourse';
 import SessionStore from '@stores/SessionStore';
 import studentStore from '@stores/StudentStore';
 import userStore from '@stores/UserStore';
-import { DEFAULT_COURSE_LEVEL, DEFAULT_NUMBER_OF_INSTALLMENTS, DEFAULT_STUDENT_PASSWORD, feeOptions, ROLES } from '@utils/constants';
+import { DEFAULT_COURSE_LEVEL, DEFAULT_NUMBER_OF_INSTALLMENTS, DEFAULT_STUDENT_PASSWORD, ROLES } from '@utils/constants';
 import { Alert, Button, Divider, Form, message, Modal } from 'antd';
 import dayjs from 'dayjs';
 import { Typography } from 'antd';
@@ -184,32 +185,6 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
 
   const centerOptions = useMemo(() => centers?.map(center => ({ label: center.center_name, value: center._id })), [centers])
 
-  const getFieldsByFeeType = (feeType) => {
-    switch (feeType) {
-      // case "partial":
-      //   return (
-      //     <>
-      //       <CustomInput name={"paidAmount"} label={"Amount Paid"} />
-      //     </>
-      //   )
-      case "monthly":
-        return (
-          <>
-            <CustomDatePicker name={"start_date"} label={"Installment Start Date"} className='w-full' />
-            <CustomInput name={"numberOfInstallments"} label={"Number of installments"} />
-          </>
-        )
-      case "single":
-        return (
-          <>
-            <CustomInput name={"discountAmount"} label={"Discount Amount"} />
-          </>
-        )
-      default:
-        break;
-    }
-  }
-
   return (
     <>
       {!isControlled && <PlusCircleFilled className='text-3xl text-primary' onClick={showModal} />}
@@ -310,10 +285,7 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
           {/* <CustomCheckbox name={"isFeeEnabled"} label={"Add Fee Record"} /> */}
           {/* {isFeeEnabled && ( */}
           {/* <> */}
-          <CustomInput name={"total_course_fee"} label={"Total Course Fee"} />
-          <CustomSelect name={"type"} options={feeOptions} label={"Payment Method"} />
-          {getFieldsByFeeType(feeType)}
-          <CustomInput name={"reg_fee"} label={"Total Registration Fee (Exc. Tax)"} type='number' placeholder={'3500'} />
+          <FeePlanFields feeType={feeType} showInvoiceNote />
           {/* </> */}
           {/* )} */}
           <CustomSubmit className='bg-primary' label='Enroll' loading={loading} />

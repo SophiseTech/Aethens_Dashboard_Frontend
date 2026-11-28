@@ -61,6 +61,41 @@ const feeStore = create((set) => ({
       throw error;
     }
   },
+  // Fee plan actions. Failures aren't stored in `error` (that replaces the whole fee
+  // tracker) — the caller shows a toast instead.
+  collectPayment: async (feeAccountId, payload) => {
+    set({ loading: true });
+    try {
+      const response = await FeeService.collectPayment(feeAccountId, payload);
+      set({ loading: false });
+      return response.data;
+    } catch (error) {
+      set({ loading: false });
+      throw error;
+    }
+  },
+  updateFeePlan: async (feeAccountId, payload) => {
+    set({ loading: true });
+    try {
+      const response = await FeeService.updateFeePlan(feeAccountId, payload);
+      set({ loading: false });
+      return response.data;
+    } catch (error) {
+      set({ loading: false });
+      throw error;
+    }
+  },
+  reverseCollection: async (billId, payload = {}) => {
+    set({ loading: true });
+    try {
+      const response = await FeeService.reverseCollection(billId, payload);
+      set({ loading: false });
+      return response.data;
+    } catch (error) {
+      set({ loading: false });
+      throw error;
+    }
+  },
   markPartialPayment: async (feeAccountId, payload) => {
     set({ loading: true, error: null });
     try {
