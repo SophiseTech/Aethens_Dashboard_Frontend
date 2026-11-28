@@ -387,6 +387,15 @@ const UserDetailsDrawer = ({
                       </Col>
                     </>
                   )}
+                  <Col span={24}>
+                    <Text strong>
+                      <EnvironmentOutlined style={{ marginRight: "8px" }} />
+                      Center:
+                    </Text>
+                    <Text style={{ marginLeft: "8px" }}>
+                      {currentUser?.center_name || "—"}
+                    </Text>
+                  </Col>
                   {(!isStudentDetail || loggedinUser.role !== ROLES.FACULTY) && (
                     <>
                       <Col span={24}>

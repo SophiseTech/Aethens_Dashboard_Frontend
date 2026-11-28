@@ -8,7 +8,7 @@ const formatDate = (value) => (value ? dayjs(value).format('DD MMM YYYY') : '—
 const columns = [
   { title: 'Name', dataIndex: 'name', key: 'name' },
   { title: 'Admission No.', dataIndex: 'admissionNumber', key: 'admissionNumber', render: (v) => v || '—' },
-  { title: 'Phone', dataIndex: 'phone', key: 'phone', render: (v) => v || '—' },
+  { title: 'Center', dataIndex: 'center', key: 'center', render: (v) => v || '—' },
   { title: 'Course', dataIndex: 'course', key: 'course', render: (v) => v || '—' },
   {
     title: 'Status',

@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import studentStore from "@stores/StudentStore";
 import userStore from "@stores/UserStore";
 import { ROLES } from "@utils/constants";
+import { isGlobalUser } from "@utils/helper";
 import UserDetailsDrawer from "@components/UserDetailsDrawer";
 import courseService from "@/services/Course";
 import { useStore } from "zustand";
@@ -404,6 +405,13 @@ function StudentList() {
         );
       },
     },
+    // Global users see students across centers, so show which center each belongs to
+    ...(isGlobalUser(user) ? [{
+      title: "Center",
+      dataIndex: "center_name",
+      key: "center_name",
+      render: (centerName) => centerName || "—",
+    }] : []),
     // {
     //   title: "Email",
     //   dataIndex: "email",
