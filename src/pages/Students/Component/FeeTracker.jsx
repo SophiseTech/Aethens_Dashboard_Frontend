@@ -62,6 +62,9 @@ const FeeTracker = ({ student, visible, onCancel }) => {
   const hasFeeAccount = feeDetails?.feeAccount;
   const [showAllInstallments, setShowAllInstallments] = useState(false);
   const canEditFees = permissions.fee_tracker.edit.includes(user?.role);
+  // Admin only: rewrite the fee plan, reverse a collection / cancel a fee invoice
+  const canEditPlan = permissions.fee_tracker.edit_plan?.includes(user?.role);
+  const canReverseBills = permissions.fee_tracker.reverse_bill?.includes(user?.role);
   const feePlan = useFeePlan({
     feeDetails,
     student,
@@ -304,7 +307,7 @@ const FeeTracker = ({ student, visible, onCancel }) => {
   // Void a course bill: a paid one is reversed (amount taken back off the plan), an unpaid
   // due invoice is cancelled. Bills are never deleted.
   const renderReverseButton = (bill) => {
-    if (!canEditFees || bill.subject !== 'course') return null;
+    if (!canReverseBills || bill.subject !== 'course') return null;
     const isPaid = bill.status === BILL_STATUS.PAID;
     if (!isPaid && !(bill.status === BILL_STATUS.UNPAID && bill.installmentId)) return null;
     return (
@@ -687,7 +690,7 @@ const FeeTracker = ({ student, visible, onCancel }) => {
                       )
                     )
                   )}
-                  {hasFeeAccount && canEditFees && (
+                  {hasFeeAccount && canEditPlan && (
                     <Tooltip
                       title={feePlan.planLocked
                         ? 'Payments are already collected, so the type and fee can no longer be changed. Adjust unpaid dues, or reverse the collection first.'

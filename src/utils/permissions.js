@@ -146,7 +146,10 @@ const permissions = {
     edit: [ROLES.MANAGER, ROLES.ADMIN],
     delete: [ROLES.MANAGER, ROLES.ADMIN],
     // Marking an installment paid without a bill skips invoicing — admin only
-    mark_installment_paid: [ROLES.ADMIN]
+    mark_installment_paid: [ROLES.ADMIN],
+    // Rewriting a fee plan / reversing or cancelling a fee bill — admin only (server enforces)
+    edit_plan: [ROLES.ADMIN],
+    reverse_bill: [ROLES.ADMIN],
   },
   sessions: {
     view: [ROLES.MANAGER, ROLES.ADMIN, ROLES.ACADEMIC_MANAGER],
