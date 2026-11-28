@@ -5,7 +5,7 @@ import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
-import { GLOBAL_USER_ROLES } from "./constants";
+import { BILL_STATUS, CANCELLED_BILL_STATUSES, GLOBAL_USER_ROLES } from "./constants";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -58,6 +58,14 @@ export const getBillInvoiceLabel = (bill) => {
   const initial = bill?.center_initial || bill?.center_id?.center_initial || "";
   const financialYear = bill?.financial_year || getFinancialYear(bill?.generated_on || bill?.createdAt);
   return `${initial}${bill?.invoiceNo ?? "Draft"}/${financialYear}`;
+};
+
+// Title printed on an invoice: drafts and cancelled (voided / migration-closed) bills must
+// not read as a tax invoice
+export const getInvoiceTitle = (bill) => {
+  if (bill?.status === BILL_STATUS.DRAFT) return "DRAFT INVOICE";
+  if (CANCELLED_BILL_STATUSES.includes(bill?.status)) return "CANCELLED INVOICE";
+  return "TAX INVOICE";
 };
 
 export const calculateAge = (dob) => {

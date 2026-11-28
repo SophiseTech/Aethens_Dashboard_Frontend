@@ -24,7 +24,7 @@ import billStore from '@stores/BillStore';
 import inventoryService from '@/services/Inventory';
 import courseService from '@/services/Course';
 import studentStore from '@stores/StudentStore';
-import { ROLES } from '@utils/constants';
+import { BILL_STATUS_TAGS, CANCELLED_BILL_STATUSES, ROLES } from '@utils/constants';
 import centersStore from '@stores/CentersStore';
 import logger from '@utils/logger';
 import { debounce } from 'lodash';
@@ -259,6 +259,8 @@ function BillDetails() {
   };
 
   const billResolved = Boolean(bill?._id);
+  // Voided / migration-closed: kept as a record only — no payment, edit or delete
+  const isCancelled = CANCELLED_BILL_STATUSES.includes(bill?.status);
   return (
     <div className='flex flex-col rounded-xl lg:flex-1 lg:h-full lg:overflow-auto bg-card'>
       <div className='border-b border-border flex justify-between | p-5 2xl:p-10'>
@@ -266,6 +268,11 @@ function BillDetails() {
           <h1 className='font-bold | max-2xl:text-xl 2xl:text-2xl'>Preview</h1>
           {(bill?.status === 'draft' || !bill?.invoiceNo) && (
             <Tag color='orange' className='font-semibold'>DRAFT</Tag>
+          )}
+          {isCancelled && (
+            <Tag color='red' className='font-semibold'>
+              {(BILL_STATUS_TAGS[bill.status]?.label || 'Cancelled').toUpperCase()}
+            </Tag>
           )}
         </div>
         <div className='flex gap-2'>
@@ -308,7 +315,7 @@ function BillDetails() {
               </Button>
             </Popconfirm>
           )}
-          {permissions.bills?.record_payment?.includes(user.role) && bill?.status !== 'draft' &&
+          {permissions.bills?.record_payment?.includes(user.role) && bill?.status !== 'draft' && !isCancelled &&
             <RecordPaymentModal handleRecordPayment={handleRecordPayment} bill={bill} />
           }
 
@@ -372,7 +379,7 @@ function BillDetails() {
             )}
           </PDFDownloadLink>
 
-          {permissions.bills?.delete?.includes(user.role) &&
+          {permissions.bills?.delete?.includes(user.role) && !isCancelled &&
             <Popconfirm
               title="Delete Bill"
               description="Are you sure to delete this bill?"

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { getBillInvoiceLabel } from '@utils/helper';
+import { getBillInvoiceLabel, getInvoiceTitle } from '@utils/helper';
 
 /**
  * InvoiceHtml: A plain HTML/CSS version of the invoice.
@@ -37,7 +37,7 @@ const InvoiceHtml = ({ bill }) => {
                     <div style={{ fontSize: 11, fontWeight: 'bold' }}>GSTIN: 29AFBFS0754B1Z8</div>
                 </div>
                 <div style={{ fontSize: 22, fontWeight: 'bold', color: '#fff' }}>
-                    {bill?.status === 'draft' ? "DRAFT INVOICE" : "TAX INVOICE"}
+                    {getInvoiceTitle(bill)}
                 </div>
             </div>
 

@@ -6,6 +6,7 @@ import billStore from '@stores/BillStore'
 import materialStore from '@stores/MaterialsStore'
 import userStore from '@stores/UserStore'
 import { formatDate } from '@utils/helper'
+import { BILL_STATUS, BILL_STATUS_TAGS, CANCELLED_BILL_STATUSES } from '@utils/constants'
 import permissions from '@utils/permissions'
 import { Empty, Tag } from 'antd'
 import dayjs from 'dayjs'
@@ -29,10 +30,13 @@ function BillsLayot({ bills, loading, total, onLoadMore }) {
   }
 
   const Status = ({ status }) => {
-    if (status === "paid") {
+    if (status === BILL_STATUS.PAID) {
       return <Chip size='small' type='success' label='Paid' />
-    } else if (status === "draft") {
+    } else if (status === BILL_STATUS.DRAFT) {
       return <Chip size='small' type='draft' label='Draft' />
+    } else if (CANCELLED_BILL_STATUSES.includes(status)) {
+      // Voided (reversed fee collection) and migration-closed bills are not owed
+      return <Chip size='small' type='warning' label={BILL_STATUS_TAGS[status]?.label || 'Cancelled'} />
     } else {
       return <Chip size='small' type='danger' label='Unpaid' />
     }
@@ -40,7 +44,7 @@ function BillsLayot({ bills, loading, total, onLoadMore }) {
 
   const ZohoStatus = ({ billStatus, syncStatus }) => {
     if (billStatus === 'draft') return null
-    if (billStatus === 'migration_closed') {
+    if (CANCELLED_BILL_STATUSES.includes(billStatus)) {
       // Only invoices that reached Zoho need voiding; others have no Zoho status to show
       if (syncStatus === 'voided') return <Chip size='xs' glow={false} type='success' label='Zoho voided' />
       if (syncStatus === 'void_failed') return <Chip size='xs' glow={false} type='danger' label='Zoho void failed' />
@@ -206,6 +210,7 @@ function BillsLayot({ bills, loading, total, onLoadMore }) {
         { value: 'paid', label: 'Paid' },
         { value: 'unpaid', label: 'Unpaid' },
         { value: 'draft', label: 'Draft' },
+        { value: BILL_STATUS.VOIDED, label: 'Cancelled' },
       ]
     },
     {

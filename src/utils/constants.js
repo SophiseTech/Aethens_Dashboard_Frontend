@@ -212,8 +212,12 @@ export const BILL_STATUS_TAGS = {
   [BILL_STATUS.PAID]: { label: 'Paid', color: 'green' },
   [BILL_STATUS.UNPAID]: { label: 'Unpaid', color: 'orange' },
   [BILL_STATUS.MIGRATION_CLOSED]: { label: 'Closed', color: 'red' },
-  [BILL_STATUS.VOIDED]: { label: 'Voided', color: 'red' },
+  [BILL_STATUS.VOIDED]: { label: 'Cancelled', color: 'red' },
 };
+
+// Issued bills that were cancelled afterwards (course migration / reversed fee
+// collection) — never payable, never deletable
+export const CANCELLED_BILL_STATUSES = [BILL_STATUS.MIGRATION_CLOSED, BILL_STATUS.VOIDED];
 
 export const age_categories = [
   { label: "5 - 7 Years", value: "5_7_years" },

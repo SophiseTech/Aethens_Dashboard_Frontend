@@ -89,7 +89,8 @@ class StudentService {
     }
   }
 
-  async migrateStudentCourse(userId, studentId, newCourseId, migrateSlot, feeOptions = {}) {
+  // migration: { completed: boolean, reason?: 'wrong_course' | 'student_shift', note? }
+  async migrateStudentCourse(userId, studentId, newCourseId, migrateSlot, feeOptions = {}, migration = undefined) {
     try {
       const response = await post("/student/migrateStudentCourse", {
         userId,
@@ -98,6 +99,7 @@ class StudentService {
         migrateSlot,
         generateFeeAccount: feeOptions.generateFeeAccount ?? false,
         feeAccountData: feeOptions.feeAccountData ?? null,
+        migration,
       });
       if (!response) throw new Error("An error occured. Please try again");
       return response.data;

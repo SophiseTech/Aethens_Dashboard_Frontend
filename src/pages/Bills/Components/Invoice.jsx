@@ -6,7 +6,7 @@ import {
   StyleSheet,
 } from '@react-pdf/renderer';
 import dayjs from 'dayjs';
-import { getBillInvoiceLabel } from '@utils/helper';
+import { getBillInvoiceLabel, getInvoiceTitle } from '@utils/helper';
 
 const styles = StyleSheet.create({
   page: {
@@ -189,7 +189,7 @@ const InvoicePdf = ({ bill }) => {
                     <Text style={styles.companyAddress}>Whitefield, Bengaluru, 560066</Text>
                     <Text style={[styles.companyAddress, styles.fontBold]}>GSTIN: 29AFBFS0754B1Z8</Text>
                   </View>
-                  <Text style={styles.invoiceTitle}>{bill?.status === 'draft' ? "DRAFT INVOICE" : "TAX INVOICE"}</Text>
+                  <Text style={styles.invoiceTitle}>{getInvoiceTitle(bill)}</Text>
                 </View>
               </View>
 

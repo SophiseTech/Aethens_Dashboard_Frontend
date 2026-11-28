@@ -8,7 +8,7 @@ import {
   Flex,
   Card,
   message,
-  Checkbox,
+  Input,
   Radio,
   InputNumber,
   DatePicker,
@@ -33,6 +33,18 @@ const PAYMENT_TYPES = [
   { label: 'Monthly', value: 'monthly' },
 ];
 
+// How the current course ends. Only "completed" locks the course for good; the other two
+// let the student come back to it later as a fresh enrollment.
+const COURSE_OUTCOMES = [
+  { value: 'completed', label: 'Course completed (upgrade)' },
+  { value: 'wrong_course', label: 'Wrong course selected at registration' },
+  { value: 'student_shift', label: 'Student is shifting (not completed)' },
+];
+
+// A history entry locks its course unless it records an unfinished migration (older
+// entries have no migration_type and count as completed)
+const isLockingHistory = (entry) => entry?.migration_type !== 'not_completed';
+
 function MigrateCourse({ student }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [courses, setCourses] = useState([]);
@@ -40,6 +52,7 @@ function MigrateCourse({ student }) {
   const [selectedCourseData, setSelectedCourseData] = useState(null);
   const [loadingCourses, setLoadingCourses] = useState(false);
   const [processing, setProcessing] = useState(false);
+  // course id → { locked, unfinished } from the student's course history
   const [prevCourses, setPrevCourses] = useState(new Map());
 
   // Pending fees state
@@ -55,10 +68,12 @@ function MigrateCourse({ student }) {
   const [paymentType, setPaymentType] = useState('single');
   const [courseFee, setCourseFee] = useState(null);
   const [regFee, setRegFee] = useState(3500);
-  const [paidAmountPartial, setPaidAmountPartial] = useState(null);
   const [numberOfInstallments, setNumberOfInstallments] = useState(null);
   const [startDate, setStartDate] = useState(null);
-  const [isCourseCompleted, setIsCourseCompleted] = useState(false);
+  const [courseOutcome, setCourseOutcome] = useState(null);
+  const [migrationNote, setMigrationNote] = useState('');
+  const isCourseCompleted = courseOutcome === 'completed';
+  const leavesUnfinished = courseOutcome === 'wrong_course' || courseOutcome === 'student_shift';
   const [discountAmount, setDiscountAmount] = useState(SINGLE_FEE_DISCOUNT);
 
   useEffect(() => {
@@ -71,13 +86,18 @@ function MigrateCourse({ student }) {
 
         const [res, prevCoursesResponse, feesResponse] = await Promise.all([
           courseService.getCourses({}, 0, 0),
-          studentService.getCourseHistory(0, 10, { query: { user_id: student?._id } }),
+          studentService.getCourseHistory(0, 0, { query: { user_id: student?._id } }),
           FeeService.getFeeDetailsByStudent(student?._id),
         ]);
 
-        const prevCoursesMap = new Map(
-          (prevCoursesResponse?.courseHistories || []).map((c) => [c.course_id, c])
-        );
+        const prevCoursesMap = new Map();
+        for (const entry of prevCoursesResponse?.courseHistories || []) {
+          const key = String(entry.course_id);
+          const current = prevCoursesMap.get(key) || { locked: false, unfinished: false };
+          if (isLockingHistory(entry)) current.locked = true;
+          else current.unfinished = true;
+          prevCoursesMap.set(key, current);
+        }
         setPrevCourses(prevCoursesMap);
 
         const availableCourses =
@@ -108,11 +128,11 @@ function MigrateCourse({ student }) {
     setPaymentType('single');
     setCourseFee(null);
     setRegFee(3500);
-    setPaidAmountPartial(null);
     setNumberOfInstallments(null);
     setStartDate(null);
     setPendingFees(null);
-    setIsCourseCompleted(false);
+    setCourseOutcome(null);
+    setMigrationNote('');
   };
 
   const handleCourseChange = (value) => {
@@ -136,7 +156,7 @@ function MigrateCourse({ student }) {
       isCourseCompleted,
     };
 
-    if (paymentType === 'partial') return { ...base, paidAmount: paidAmountPartial || 0 };
+    // Partial plans take payments from the Fees tab after migration (no upfront amount here)
     if (paymentType === 'monthly') {
       return {
         ...base,
@@ -164,22 +184,28 @@ function MigrateCourse({ student }) {
       message.warning('Please select a new course');
       return;
     }
+    if (!courseOutcome) {
+      message.warning('Please choose how the current course is ending');
+      return;
+    }
     if (!isFeeFormValid()) {
       message.warning('Please fill in all fee account fields');
       return;
     }
 
-    const hasPaid = pendingFees?.amountPaid > 0;
-    const walletLine = generateFeeAccount && !isCourseCompleted
-      ? `\n\n₹${pendingFees.amountPaid.toLocaleString()} will be credited to the student's wallet.`
-      : '';
-    const copyLine = !generateFeeAccount
-      ? '\n\nThe existing fee structure will be copied to the new course — old bills will be marked as closed.'
-      : '';
+    const paid = pendingFees?.amountPaid || 0;
+    const content = leavesUnfinished
+      ? `The current course ends unfinished (${courseOutcome === 'wrong_course' ? 'wrong course selected at registration' : 'student shifting'}). ` +
+        `Its slots will be deactivated, pending slot requests rejected and materials not yet collected cancelled. ` +
+        `All its fee bills will be voided and the fee account closed${paid > 0 ? ` — ₹${paid.toLocaleString()} collected will be refunded to the wallet` : ''}. ` +
+        `A new fee plan is created for the new course (no invoice until fees are collected). The student can be migrated back to this course later.`
+      : `The current course is marked completed and can't be migrated back to. Its slots will be deactivated, pending slot requests rejected, ` +
+        `unpaid bills closed and materials not yet collected marked as not collected. Fees already paid stay with the completed course.` +
+        (!generateFeeAccount ? ' The existing fee structure will be copied to the new course.' : '');
 
     Modal.confirm({
       title: 'Confirm Course Migration',
-      content: `This will migrate the student to the selected course. Current-course slots will be deactivated and pending slot requests rejected. Unpaid current-course bills will be closed and materials not yet collected will be marked as not collected.${walletLine}${copyLine}`,
+      content,
       okText: 'Migrate Course',
       cancelText: 'Cancel',
       okType: 'primary',
@@ -194,13 +220,18 @@ function MigrateCourse({ student }) {
             {
               generateFeeAccount,
               feeAccountData: buildFeeAccountData(),
+            },
+            {
+              completed: isCourseCompleted,
+              reason: leavesUnfinished ? courseOutcome : undefined,
+              note: migrationNote.trim() || undefined,
             }
           );
           message.success('Course migrated successfully');
           handleCancel();
         } catch (error) {
           console.error(error);
-          message.error('Failed to migrate course');
+          message.error(error?.message || 'Failed to migrate course');
         } finally {
           setProcessing(false);
         }
@@ -253,14 +284,14 @@ function MigrateCourse({ student }) {
                 </Space>
               }
             />
-          ) : fullyPaid && !isCourseCompleted ? (
+          ) : fullyPaid ? (
             <Alert
               type="success"
               showIcon
               message="All fees cleared on current course"
               description={
                 <Text>
-                  Paid amount (₹{pendingFees.amountPaid?.toLocaleString()}) will be credited to the student&apos;s wallet if you choose to create a new fee account (unless marked as Course Completed).
+                  Paid amount: ₹{pendingFees.amountPaid?.toLocaleString()}. It is refunded to the wallet only if the course ends unfinished.
                 </Text>
               }
             />
@@ -275,12 +306,53 @@ function MigrateCourse({ student }) {
               value={selectedCourse}
               onChange={handleCourseChange}
               loading={loadingCourses}
-              options={courses.map((course) => ({
-                label: course.course_name,
-                value: course._id,
-                disabled: !!prevCourses.get(course._id),
-              }))}
+              options={courses.map((course) => {
+                const history = prevCourses.get(String(course._id));
+                return {
+                  label: history?.locked
+                    ? `${course.course_name} (completed)`
+                    : history?.unfinished
+                      ? `${course.course_name} (left unfinished earlier)`
+                      : course.course_name,
+                  value: course._id,
+                  disabled: Boolean(history?.locked),
+                };
+              })}
             />
+          </div>
+
+          {/* How the current course ends */}
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: 6 }}>How is the current course ending?</Text>
+            <Radio.Group
+              value={courseOutcome}
+              onChange={(e) => setCourseOutcome(e.target.value)}
+              style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+              options={COURSE_OUTCOMES}
+            />
+            <div style={{ marginTop: 6 }}>
+              {isCourseCompleted && (
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  The course stays locked for this student. Fees already paid (₹{pendingFees?.amountPaid?.toLocaleString() || 0}) are <Text strong type="danger">NOT</Text> refunded.
+                </Text>
+              )}
+              {leavesUnfinished && (
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  All fee bills of the current course are voided, ₹{pendingFees?.amountPaid?.toLocaleString() || 0} collected is refunded to the wallet and its fee account closed. The student can come back to this course later as a fresh enrollment.
+                  {courseOutcome === 'wrong_course' && ' The original enrollment date is kept.'}
+                </Text>
+              )}
+            </div>
+            {leavesUnfinished && (
+              <Input.TextArea
+                style={{ marginTop: 8 }}
+                rows={2}
+                maxLength={300}
+                placeholder="Note (optional)"
+                value={migrationNote}
+                onChange={(e) => setMigrationNote(e.target.value)}
+              />
+            )}
           </div>
 
           <Divider style={{ margin: '4px 0' }} />
@@ -305,20 +377,6 @@ function MigrateCourse({ student }) {
               )}
             </div> */}
 
-            {/* Course Completed Checkbox (Only if fully paid & creating new fee account) */}
-            <div style={{ marginTop: 12 }}>
-              <Checkbox
-                checked={isCourseCompleted}
-                onChange={(e) => setIsCourseCompleted(e.target.checked)}
-              >
-                <Text strong>Course Completed</Text>
-              </Checkbox>
-              <div style={{ paddingLeft: 24, marginTop: 4 }}>
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  Only for upgradation, the previously paid fees (₹{pendingFees?.amountPaid?.toLocaleString()}) will <Text strong type="danger">NOT</Text> be refunded to the wallet.
-                </Text>
-              </div>
-            </div>
           </div>
 
 
@@ -383,24 +441,6 @@ function MigrateCourse({ student }) {
                       prefix="₹"
                       formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                       parser={(v) => v.replace(/₹\s?|(,*)/g, '')}
-                    />
-                  </div>
-                )}
-
-                {/* Partial — upfront paid amount */}
-                {paymentType === 'partial' && (
-                  <div>
-                    <Text strong style={{ display: 'block', marginBottom: 6 }}>Initial Paid Amount</Text>
-                    <InputNumber
-                      style={{ width: '100%' }}
-                      placeholder="Amount paid upfront"
-                      value={paidAmountPartial}
-                      onChange={(val) => setPaidAmountPartial(val)}
-                      min={0}
-                      max={courseFee ?? selectedCourseData?.rate ?? undefined}
-                      prefix="₹"
-                      formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                      parser={(v) => v.replace(/₦\s?|(,*)/g, '')}
                     />
                   </div>
                 )}

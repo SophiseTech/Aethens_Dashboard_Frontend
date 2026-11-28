@@ -11,6 +11,11 @@ import TitleLayout from '@components/layouts/Title'
 
 const { Title, Text } = Typography;
 
+const MIGRATION_REASON_LABELS = {
+  wrong_course: 'Wrong course at registration',
+  student_shift: 'Student shifted',
+};
+
 // Course options dropdown component
 function CourseOptions({ course, onAction }) {
   const { user } = userStore()
@@ -53,15 +58,31 @@ function CourseCard({ course, onAction }) {
           {course.course_name}
         </Title>
         <Text type="secondary">{course.code}</Text>
-        <Tag color="blue" style={{ marginTop: 8, width: 'fit-content' }}>
-          Completed
-        </Tag>
+        {course.migration_type === 'not_completed' ? (
+          <Tag color="orange" style={{ marginTop: 8, width: 'fit-content' }}>
+            Not completed · {MIGRATION_REASON_LABELS[course.reason] || 'Migrated'}
+          </Tag>
+        ) : (
+          <Tag color="blue" style={{ marginTop: 8, width: 'fit-content' }}>
+            Completed
+          </Tag>
+        )}
         <Text style={{ marginTop: 8 }}>
           Enrolled on: <strong>{formatDate(course.start_date)}</strong>
         </Text>
         <Text style={{ marginTop: 8 }}>
-          Completed on: <strong>{formatDate(course.end_date)}</strong>
+          {course.migration_type === 'not_completed' ? 'Left on' : 'Completed on'}: <strong>{formatDate(course.end_date)}</strong>
         </Text>
+        {course.action_by && (
+          <Text style={{ marginTop: 8 }}>
+            Migrated by: <strong>{course.action_by.username || '—'}</strong>
+          </Text>
+        )}
+        {course.note && (
+          <Text type="secondary" style={{ marginTop: 8 }}>
+            Note: {course.note}
+          </Text>
+        )}
       </Space>
     </Card>
   );
@@ -86,7 +107,10 @@ function ManagerCourseHistory() {
       if (user.role === ROLES.STUDENT) {
         student_id = user._id
       }
-      const response = await studentService.getCourseHistory(0, 10, { query: { user_id: student_id } });
+      const response = await studentService.getCourseHistory(0, 10, {
+        query: { user_id: student_id },
+        populate: [{ path: 'action_by', select: 'username' }],
+      });
       setPreviousCourses(response?.courseHistories || []);
     } catch (error) {
       message.error('Failed to load previous courses');
