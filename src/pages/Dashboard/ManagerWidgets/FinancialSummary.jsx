@@ -31,24 +31,18 @@ function FinancialSummary() {
     const totalSplit = summary?.totalSplit || {};
     const lifetimeDue = summary?.lifetimeDue || {};
 
-    // Expected = course fees due in the range on the fee plans (paid or not); compared with
-    // course fees actually collected on bills in the same range. Course invoices are only
-    // raised when money is collected, so course "Pending" comes from the plans (dues in the
-    // range still uncollected), not from unpaid bills. Materials stay bill-based.
-    const expectedFees = summary?.projectedIncome?.selectedRange || 0;
-    const collectedFees = totalSplit?.fees?.totalPaid || 0;
-    const expectedRate = expectedFees ? Math.round((collectedFees / expectedFees) * 100) : 0;
-    const coursePending = summary?.projectedIncome?.unpaidInRange ?? (totalSplit?.fees?.totalUnpaid || 0);
-    const materialsPending = totalSplit?.materials?.totalUnpaid || 0;
-    const totalPending = coursePending + materialsPending;
-
-    const collectionBase = expectedFees + (totalSplit?.materials?.totalIncome || 0);
-    const collectionRate = collectionBase
-        ? Math.min(100, Math.round(((collectedFees + (totalSplit?.materials?.totalPaid || 0)) / collectionBase) * 100))
+    const collectionRate = totalResult.totalIncome
+        ? Math.round((totalResult.totalPaid / totalResult.totalIncome) * 100)
         : 0;
 
     const rateColor =
         collectionRate >= 80 ? PRIMARY : collectionRate >= 50 ? SECONDARY : DANGER;
+
+    // Expected = fees scheduled for the range (paid or not); compared with what has been
+    // collected towards those same fees, whenever it was paid (from the fee plans)
+    const expectedFees = summary?.projectedIncome?.selectedRange || 0;
+    const collectedFees = summary?.projectedIncome?.collectedInRange ?? (totalSplit?.fees?.totalPaid || 0);
+    const expectedRate = expectedFees ? Math.round((collectedFees / expectedFees) * 100) : 0;
     const expectedRateColor =
         expectedRate >= 80 ? PRIMARY : expectedRate >= 50 ? SECONDARY : DANGER;
 
@@ -73,11 +67,7 @@ function FinancialSummary() {
                 <Col xs={12} sm={8} lg={6}>
                     <Card size="small" className="border border-border text-center bg-card">
                         <Statistic
-                            title={
-                                <Tooltip title="Invoices raised in the period. Course invoices are raised when fees are collected (or sent on request), so compare collections with Expected Fees.">
-                                    <span className="text-xs text-gray-500">Total Billed</span>
-                                </Tooltip>
-                            }
+                            title={<span className="text-xs text-gray-500">Total Billed</span>}
                             value={totalResult.totalIncome}
                             precision={0}
                             prefix="₹"
@@ -103,7 +93,7 @@ function FinancialSummary() {
 
                 {/* Pending — clickable */}
                 <Col xs={12} sm={8} lg={6}>
-                    <Tooltip title="Course fees due in the period and not yet collected (from fee plans), plus unpaid material bills. Click to view unpaid bills.">
+                    <Tooltip title="View due bills">
                         <Card
                             size="small"
                             className="border border-border text-center bg-card cursor-pointer hover:shadow-md transition-shadow"
@@ -111,7 +101,7 @@ function FinancialSummary() {
                         >
                             <Statistic
                                 title={<span className="text-xs text-gray-500">Pending ↗</span>}
-                                value={totalPending}
+                                value={totalResult.totalUnpaid}
                                 precision={0}
                                 prefix="₹"
                                 valueStyle={{ color: DANGER, fontSize: 18 }}
@@ -125,9 +115,7 @@ function FinancialSummary() {
                 <Col xs={12} sm={8} lg={6}>
                     <Card size="small" className="border border-border text-center bg-card">
                         <div className="flex flex-col items-center justify-center gap-1">
-                            <Tooltip title="Course fees collected ÷ Expected Fees, together with material bills paid ÷ billed">
-                                <span className="text-xs text-gray-500">Collection Rate</span>
-                            </Tooltip>
+                            <span className="text-xs text-gray-500">Collection Rate</span>
                             <Progress
                                 type="circle"
                                 percent={collectionRate}
@@ -145,7 +133,7 @@ function FinancialSummary() {
 
                 {/* Expected fees (selected range) vs collected */}
                 <Col xs={12} sm={8} lg={6}>
-                    <Tooltip title="Course fees due in the selected period on the fee plans (paid or not): installments in their due month, one-time and partial fees in the month the student registered. Inactive students, and old accounts of students whose course was completed before a course change, count only what was paid. Compared with fees collected.">
+                    <Tooltip title="Course fees due in the selected period on the fee plans (paid or not): installments in their due month, one-time and partial fees in the month the student registered. Inactive students, and old accounts of students whose course was completed before a course change, count only what was paid. Collected = paid towards these same fees, whenever it was paid (an advance paid last month for this month counts; next month's fee paid early doesn't).">
                         <Card size="small" className="border border-border text-center bg-card">
                             <Statistic
                                 title={<span className="text-xs text-gray-500">Expected Fees</span>}
@@ -212,15 +200,13 @@ function FinancialSummary() {
                                     </div>
                                 </Col>
                                 <Col span={8} className="text-center">
-                                    <Tooltip title="Course fees due in the period and not yet collected (from fee plans)">
-                                        <div className="text-xs text-gray-400">Pending</div>
-                                    </Tooltip>
+                                    <div className="text-xs text-gray-400">Pending</div>
                                     <div
                                         className="text-sm font-semibold cursor-pointer hover:underline"
                                         style={{ color: DANGER }}
                                         onClick={() => navigate('/manager/bills?status=unpaid&type=course')}
                                     >
-                                        {fmt(coursePending)}
+                                        {fmt(totalSplit?.fees?.totalUnpaid)}
                                     </div>
                                 </Col>
                             </Row>
@@ -270,7 +256,7 @@ function FinancialSummary() {
                         <span className="text-sm font-semibold" style={{ color: PRIMARY }}>
                             Lifetime Outstanding
                         </span>
-                        <Tooltip title="Not filtered by date range. Fee Due: course fees due up to this month and not yet collected, from active students' fee plans. Materials Due: unpaid material bills.">
+                        <Tooltip title="Total unpaid amounts across all time — not filtered by date range">
                             <InfoCircleOutlined className="text-gray-400 text-xs" />
                         </Tooltip>
                     </div>

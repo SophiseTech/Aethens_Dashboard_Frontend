@@ -13,6 +13,18 @@ import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
+// Fee plan type of a KPI row: monthly installments, or a one-time / partial plan's due
+const FEE_TYPE_TAGS = {
+  installment: { label: 'Installment', color: 'purple' },
+  single: { label: 'One time', color: 'orange' },
+  partial: { label: 'Partial', color: 'gold' },
+};
+
+const FeeTypeTag = ({ type }) => {
+  const tag = FEE_TYPE_TAGS[type] || { label: type || '—', color: 'default' };
+  return <Tag color={tag.color}>{tag.label}</Tag>;
+};
+
 function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -53,6 +65,7 @@ function FeeKpis() {
     : [];
 
   const hasAgingData = aging && (aging['0-15'].amount + aging['16-30'].amount + aging['31+'].amount) > 0;
+  const undatedAmount = kpis?.overdue?.undated?.amount || 0;
 
   const defaulterColumns = [
     { title: 'Student', dataIndex: 'studentName', key: 'studentName' },
@@ -60,7 +73,7 @@ function FeeKpis() {
       title: 'Type',
       dataIndex: 'type',
       key: 'type',
-      render: (type) => <Tag color={type === 'installment' ? 'purple' : 'orange'}>{type}</Tag>,
+      render: (type) => <FeeTypeTag type={type} />,
     },
     {
       title: 'Overdue Amount',
@@ -110,6 +123,12 @@ function FeeKpis() {
 
   const dueThisMonthColumns = [
     { title: 'Student', dataIndex: 'studentName', key: 'studentName' },
+    {
+      title: 'Type',
+      dataIndex: 'type',
+      key: 'type',
+      render: (type) => <FeeTypeTag type={type} />,
+    },
     {
       title: 'Due Month',
       dataIndex: 'dueMonth',
@@ -200,7 +219,13 @@ function FeeKpis() {
             {hasAgingData ? (
               <EChart series={agingSeries} options={agingOptions} type='bar' height={220} />
             ) : (
-              <Empty description='No overdue fees' image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              !undatedAmount && <Empty description='No overdue fees' image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            )}
+            {undatedAmount > 0 && (
+              // Older one-time/partial accounts not yet given a due date — part of Total Overdue
+              <Text type='secondary' className='block mt-2 text-xs'>
+                No due date: <Text strong>{formatCurrency(undatedAmount)}</Text> ({kpis.overdue.undated.count} older one-time/partial accounts)
+              </Text>
             )}
           </Card>
         </Col>
