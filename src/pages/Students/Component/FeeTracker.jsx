@@ -332,6 +332,32 @@ const FeeTracker = ({ student, visible, onCancel }) => {
     );
   };
 
+  // Admin only: mark a due paid without creating an invoice (any plan type). Settles what
+  // is left on the due in full; it isn't a bill, so it doesn't show in "Collected" or Zoho.
+  const renderMarkPaidNoBill = (due) => {
+    if (!permissions.fee_tracker.mark_installment_paid?.includes(user?.role)) return null;
+    const remaining = dueRemaining(due);
+    return (
+      <Popconfirm
+        title="Mark as Paid (No Bill)"
+        description={
+          <div style={{ maxWidth: 280 }}>
+            <p>⚠️ <strong>Warning:</strong> This marks ₹{remaining.toFixed(2)} as paid <strong>without generating a bill</strong>.</p>
+            <p>No invoice is created, so it won&apos;t appear in Collected or Zoho. Proceed?</p>
+          </div>
+        }
+        onConfirm={() => handleMarkInstallmentAsPaid(due)}
+        okText="Yes, Mark Paid"
+        cancelText="Cancel"
+        okButtonProps={{ danger: true }}
+      >
+        <Button size="small" danger icon={<CheckCircleOutlined />}>
+          Mark Paid
+        </Button>
+      </Popconfirm>
+    );
+  };
+
   // Columns for SINGLE / PARTIAL plans — their one due, with what's collected and left
   const oneTimeDueColumns = [
     {
@@ -379,6 +405,8 @@ const FeeTracker = ({ student, visible, onCancel }) => {
                 Send Invoice
               </Button>
             )}
+            {/* The server refuses while an invoice is open for the due — cancel it first */}
+            {!openInvoice && renderMarkPaidNoBill(record)}
           </Space>
         );
       },
@@ -511,29 +539,7 @@ const FeeTracker = ({ student, visible, onCancel }) => {
             )}
 
             {/* Mark installment as paid directly (no bill) — only shown when no bill has been generated yet */}
-            {record.status === 'pending' && permissions.fee_tracker.mark_installment_paid?.includes(user?.role) && (
-              <Popconfirm
-                title="Mark as Paid (No Bill)"
-                description={
-                  <div style={{ maxWidth: 280 }}>
-                    <p>⚠️ <strong>Warning:</strong> This will mark the installment as paid <strong>without generating a bill</strong>.</p>
-                    <p>No invoice will be created for this action. Proceed?</p>
-                  </div>
-                }
-                onConfirm={() => handleMarkInstallmentAsPaid(record)}
-                okText="Yes, Mark Paid"
-                cancelText="Cancel"
-                okButtonProps={{ danger: true }}
-              >
-                <Button
-                  size="small"
-                  danger
-                  icon={<CheckCircleOutlined />}
-                >
-                  Mark Paid
-                </Button>
-              </Popconfirm>
-            )}
+            {record.status === 'pending' && renderMarkPaidNoBill(record)}
           </Space>
         );
       },
