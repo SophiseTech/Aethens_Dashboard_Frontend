@@ -3,6 +3,7 @@ import CustomForm from '@components/form/CustomForm';
 import CustomInput from '@components/form/CustomInput';
 import CustomSelect from '@components/form/CustomSelect';
 import CustomSubmit from '@components/form/CustomSubmit';
+import CustomSwitch from '@components/form/CustomSwitch';
 import CustomTextArea from '@components/form/CustomTextArea';
 import DynamicMultiInputArray from '@components/form/DynamicMultiInputArray';
 import courseStore from '@stores/CourseStore';
@@ -33,6 +34,7 @@ function AddEnquiry() {
     selectedCourses: [],
     phoneNumber: "",
     place: "",
+    isReferral: false,
   }
 
   useEffect(() => {
@@ -185,6 +187,7 @@ function AddEnquiry() {
           )}
           <CustomSelect name={"modeOfEnquiry"} options={EnquiryModeOptions} label={"Mode of Enquiry"} />
           <CustomSelect name={"classPreference"} options={classPreferenceOptions} label={"Class Preference"} required={false} />
+          <CustomSwitch name={"isReferral"} label={"Referral offer?"} />
           {/* Saved to Enquiry.remarks (same field as Edit Enquiry; max 500 chars) */}
           <CustomTextArea
             name={"remarks"}

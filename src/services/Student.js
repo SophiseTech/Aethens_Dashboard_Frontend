@@ -29,7 +29,8 @@ class StudentService {
     diplomaCourse_id,
     diplomaBatch_id,
     diplomaIntake_id,
-    enquiry_id
+    enquiry_id,
+    isReferral
   }) {
     try {
       const isDiploma = courseType === "diploma";
@@ -68,7 +69,8 @@ class StudentService {
         diplomaCourse_id,
         diplomaBatch_id,
         diplomaIntake_id,
-        enquiry_id
+        enquiry_id,
+        isReferral
       });
       if (!response || !response.data)
         throw new Error("An error occured. Please try again");

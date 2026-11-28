@@ -342,6 +342,9 @@ const UserDetailsDrawer = ({
                       {(currentUser?.isCourseCompleted || currentUser?.enrollmentStatus === "completed") && (
                         <Tag color="green">Completed</Tag>
                       )}
+                      {currentUser?.details_id?.isReferral && (
+                        <Tag color="purple">Referral</Tag>
+                      )}
                     </Flex>
                     {(!isStudentDetail ||
                       loggedinUser.role === ROLES.MANAGER ||

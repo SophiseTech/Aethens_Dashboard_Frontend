@@ -4,6 +4,7 @@ import CustomForm from '@components/form/CustomForm';
 import CustomInput from '@components/form/CustomInput';
 import CustomSelect from '@components/form/CustomSelect';
 import CustomSubmit from '@components/form/CustomSubmit';
+import CustomSwitch from '@components/form/CustomSwitch';
 import FeePlanFields from '@components/form/FeePlanFields';
 import SessionDateSelector from '@components/form/SessionDateSelector';
 import ProfileImageUploader from '@components/ProfileImageUploader';
@@ -73,7 +74,8 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
     numberOfInstallments: DEFAULT_NUMBER_OF_INSTALLMENTS,
     isFeeEnabled: true,
     reg_fee: 3500,
-    start_date: null
+    start_date: null,
+    isReferral: false,
   }
 
   useEffect(() => {
@@ -96,6 +98,7 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
       username: enquiry.name || "",
       phone: enquiry.phoneNumber || "",
       center_id: enquiry.centerId?._id || enquiry.centerId || undefined,
+      isReferral: Boolean(enquiry.isReferral),
     });
   }, [isModalOpen, enquiry?._id]);
 
@@ -279,6 +282,7 @@ function AddStudent({ open, onClose, enquiry, onEnrolled }) {
             mode="tags"
             maxCount={1}
           />
+          <CustomSwitch name={"isReferral"} label={"Referral offer?"} />
 
           <Divider />
 

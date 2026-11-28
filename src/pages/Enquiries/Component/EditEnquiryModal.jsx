@@ -6,6 +6,7 @@ import courseStore from '@stores/CourseStore';
 import CustomSelect from "@components/form/CustomSelect";
 import { age_categories, classPreferenceOptions, ENQUIRY_ENROLL_MODES as ENROLL_MODES } from "@utils/constants";
 import centersStore from "@stores/CentersStore";
+import CustomSwitch from '@components/form/CustomSwitch';
 
 const { TextArea } = Input;
 
@@ -34,6 +35,7 @@ const EditEnquiryModal = ({ enquiry, visible, onCancel, onSave }) => {
         foundUsBy: enquiry?.foundUsBy,
         modeOfEnquiry: enquiry?.modeOfEnquiry,
         classPreference: enquiry?.classPreference,
+        isReferral: Boolean(enquiry?.isReferral),
         stage: enquiry?.stage,
         selectedCourses: enquiry?.selectedCourses?.map(c => c._id),
         remarks: enquiry?.remarks || "",
@@ -120,6 +122,8 @@ const EditEnquiryModal = ({ enquiry, visible, onCancel, onSave }) => {
         <Form.Item label="Class Preference" name="classPreference">
           <Select placeholder="Weekday or Weekend" options={classPreferenceOptions} allowClear />
         </Form.Item>
+
+        <CustomSwitch name="isReferral" label="Referral offer?" />
 
         <Form.Item label="Courses Interested" name="selectedCourses">
           <Select

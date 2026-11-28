@@ -378,6 +378,11 @@ function StudentList() {
                 Transferred
               </Tag>
             )}
+            {record?.details_id?.isReferral && (
+              <Tag color="purple" className="ml-1 text-xs">
+                Referral
+              </Tag>
+            )}
           </div>
         );
       },

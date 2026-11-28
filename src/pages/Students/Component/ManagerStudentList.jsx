@@ -129,6 +129,9 @@ function StudentList() {
               alt="Profile"
             />
             <p className="max-2xl:text-xs">{name}</p>
+            {(record?.student?.details_id?.isReferral || record?.details_id?.isReferral) && (
+              <Tag color="purple" className="ml-1 text-xs">Referral</Tag>
+            )}
           </div>
         );
       },
