@@ -2,6 +2,10 @@ import { Form, DatePicker } from "antd";
 import dayjs from "dayjs";
 import PropTypes from "prop-types";
 
+const isTouchDevice =
+  typeof window !== "undefined" &&
+  Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+
 function CustomDatePicker({
   name,
   label,
@@ -55,6 +59,9 @@ function CustomDatePicker({
         format={time ? "DD-MM-YYYY HH:mm" : "DD-MM-YYYY"}
         disabled={disabled}
         disabledDate={disabledDate}
+        // On touch devices, keep the input read-only so tapping opens only the
+        // calendar (no on-screen keyboard pushing/truncating the popup).
+        inputReadOnly={isTouchDevice}
         {...inputProps}
       />
     </Form.Item>
