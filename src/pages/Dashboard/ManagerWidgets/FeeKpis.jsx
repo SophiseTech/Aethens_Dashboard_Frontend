@@ -1,24 +1,22 @@
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
-import { Button, Card, Col, Row, Table, Tag, Empty, Typography, Spin, Tooltip } from 'antd';
-import { WarningOutlined, ClockCircleOutlined, CalendarOutlined, ExclamationCircleOutlined, MessageOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Button, Card, Col, DatePicker, Row, Space, Table, Tag, Empty, Typography, Spin, Tooltip } from 'antd';
+import { WarningOutlined, ClockCircleOutlined, CalendarOutlined, ExclamationCircleOutlined, InfoCircleOutlined, DownloadOutlined, SendOutlined, ReloadOutlined } from '@ant-design/icons';
 import DataDisplay from '@pages/Dashboard/Components/DataDisplay';
 import EChart from '@pages/Dashboard/Chart/EChart';
 import FeeTracker from '@pages/Students/Component/FeeTracker';
 import FeeReminderModal from '@pages/Dashboard/ManagerWidgets/FeeReminderModal';
+import BulkFeeReminderModal from '@pages/Dashboard/ManagerWidgets/BulkFeeReminderModal';
+import FeeReminderHistoryModal from '@pages/Dashboard/ManagerWidgets/FeeReminderHistoryModal';
+import FeeReminderAction, { LastReminderCell } from '@pages/Dashboard/ManagerWidgets/FeeReminderAction';
 import useFeeKpis from '@hooks/useFeeKpis';
+import useMonthDues from '@hooks/useMonthDues';
+import { FEE_TYPE_TAGS } from '@utils/feeDues';
 import userStore from '@stores/UserStore';
 import permissions from '@utils/permissions';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;
-
-// Fee plan type of a KPI row: monthly installments, or a one-time / partial plan's due
-const FEE_TYPE_TAGS = {
-  installment: { label: 'Installment', color: 'purple' },
-  single: { label: 'One time', color: 'orange' },
-  partial: { label: 'Partial', color: 'gold' },
-};
 
 const FeeTypeTag = ({ type }) => {
   const tag = FEE_TYPE_TAGS[type] || { label: type || '—', color: 'default' };
@@ -39,7 +37,8 @@ const HELP = {
   topDefaulters: 'Students with overdue fees, largest amount first. Click a row to open the student\'s fee tracker.',
   oldest: 'Days since the student\'s oldest overdue fee became overdue.',
   overdueAmount: 'Total of all the student\'s overdue fees (unpaid part only).',
-  dueThisMonthTable: 'Each student\'s unpaid fee due this month. Click a row to open the fee tracker, or send a reminder.',
+  dueThisMonthTable: 'Each student\'s unpaid fee due in the selected month (same rule as "Due This Month", including carried-over installments). Click a row to open the fee tracker, send a reminder (once per student per day), or view reminder history.',
+  lastReminder: 'When the last fee reminder was sent to the student, by whom, and its WhatsApp status (queued → sent → delivered → read, or failed — hover for the reason). Use Refresh to update statuses after a bulk send.',
   lapsedTable: 'Students whose installment schedule has run out but who are still continuing. Click a row to open the fee tracker.',
   type: 'Installment = monthly plan; One time = full fee due at registration; Partial = fee paid in parts.',
 };
@@ -74,7 +73,14 @@ function FeeKpis() {
     reminderRow,
     openReminder,
     closeReminder,
+    bulkReminderOpen,
+    openBulkReminder,
+    closeBulkReminder,
+    historyStudent,
+    openHistory,
+    closeHistory,
   } = useFeeKpis();
+  const { month, monthKey, setMonth, dues, loading: duesLoading, refresh: refreshDues, exportDues } = useMonthDues();
   const { user } = useStore(userStore);
   const canSendReminder = permissions.fee_reminder.send.includes(user?.role);
 
@@ -116,28 +122,30 @@ function FeeKpis() {
       key: 'oldestOverdueDays',
       render: (days) => days ? `${days}d` : '-',
     },
-    ...(canSendReminder ? [{
+    {
+      title: <WithHelp help={HELP.lastReminder}>Last Reminder</WithHelp>,
+      dataIndex: 'reminder',
+      key: 'reminder',
+      render: (reminder) => <LastReminderCell reminder={reminder} />,
+    },
+    {
       title: 'Action',
       key: 'action',
       render: (_, row) => (
-        <div onClick={(e) => e.stopPropagation()}>
-          <Button
-            size='small'
-            icon={<MessageOutlined />}
-            disabled={!row.oldestOverdueDate}
-            title={!row.oldestOverdueDate ? 'No fixed due date to remind against' : undefined}
-            onClick={() => openReminder({
-              studentId: row.studentId,
-              studentName: row.studentName,
-              amount: row.overdueAmount,
-              dueDate: row.oldestOverdueDate,
-            })}
-          >
-            Reminder
-          </Button>
-        </div>
+        <FeeReminderAction
+          canSend={canSendReminder}
+          reminder={row.reminder}
+          disabledReason={!row.oldestOverdueDate ? 'No fixed due date to remind against' : undefined}
+          onHistory={() => openHistory(row)}
+          onSend={() => openReminder({
+            studentId: row.studentId,
+            studentName: row.studentName,
+            amount: row.overdueAmount,
+            dueDate: row.oldestOverdueDate,
+          })}
+        />
       ),
-    }] : []),
+    },
   ];
 
   const lapsedColumns = [
@@ -175,26 +183,29 @@ function FeeKpis() {
       key: 'amount',
       render: (amount) => <Text strong>{formatCurrency(amount)}</Text>,
     },
-    ...(canSendReminder ? [{
+    {
+      title: <WithHelp help={HELP.lastReminder}>Last Reminder</WithHelp>,
+      dataIndex: 'reminder',
+      key: 'reminder',
+      render: (reminder) => <LastReminderCell reminder={reminder} />,
+    },
+    {
       title: 'Action',
       key: 'action',
       render: (_, row) => (
-        <div onClick={(e) => e.stopPropagation()}>
-          <Button
-            size='small'
-            icon={<MessageOutlined />}
-            onClick={() => openReminder({
-              studentId: row.studentId,
-              studentName: row.studentName,
-              amount: row.amount,
-              dueDate: row.dueMonth,
-            })}
-          >
-            Reminder
-          </Button>
-        </div>
+        <FeeReminderAction
+          canSend={canSendReminder}
+          reminder={row.reminder}
+          onHistory={() => openHistory(row)}
+          onSend={() => openReminder({
+            studentId: row.studentId,
+            studentName: row.studentName,
+            amount: row.amount,
+            dueDate: row.dueMonth,
+          })}
+        />
       ),
-    }] : []),
+    },
   ];
 
   return (
@@ -281,21 +292,53 @@ function FeeKpis() {
       </Row>
 
       <Row gutter={[16, 16]} className='mt-4'>
-        <Col xs={24} lg={12}>
-          <Card size='small' title={<WithHelp help={HELP.dueThisMonthTable}>Due This Month</WithHelp>}>
+        <Col xs={24}>
+          <Card
+            size='small'
+            title={
+              <WithHelp help={HELP.dueThisMonthTable}>
+                Due in {month.format('MMM YYYY')}
+                {dues && <Text type='secondary' className='ml-2 text-xs font-normal'>{dues.count} · {formatCurrency(dues.amount)}</Text>}
+              </WithHelp>
+            }
+            extra={
+              <Space wrap size={8}>
+                <DatePicker
+                  picker='month'
+                  size='small'
+                  format='MMM YYYY'
+                  value={month}
+                  onChange={setMonth}
+                  allowClear={false}
+                />
+                <Tooltip title='Reload the list and reminder statuses'>
+                  <Button size='small' icon={<ReloadOutlined />} onClick={refreshDues} loading={duesLoading} />
+                </Tooltip>
+                <Button size='small' icon={<DownloadOutlined />} onClick={exportDues} disabled={!dues?.students?.length}>
+                  Export
+                </Button>
+                {canSendReminder && (
+                  <Button size='small' type='primary' icon={<SendOutlined />} onClick={openBulkReminder} disabled={!dues?.students?.length}>
+                    Bulk Send
+                  </Button>
+                )}
+              </Space>
+            }
+          >
             <Table
               size='small'
               rowKey={(row, index) => `${row.studentId}-${index}`}
-              dataSource={kpis?.dueThisMonth?.students || []}
+              dataSource={dues?.students || []}
               columns={dueThisMonthColumns}
+              loading={duesLoading}
               pagination={false}
-              locale={{ emptyText: <Empty description='Nothing due this month' image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
+              locale={{ emptyText: <Empty description={`Nothing due in ${month.format('MMM YYYY')}`} image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
               onRow={(row) => ({ onClick: () => openStudent(row.studentId), className: 'cursor-pointer' })}
-              scroll={{ y: 200 }}
+              scroll={{ y: 300 }}
             />
           </Card>
         </Col>
-        <Col xs={24} lg={12}>
+        <Col xs={24}>
           <Card size='small' title={<WithHelp help={HELP.lapsedTable}>Needs Current-Month Fee (Continuing Without Billing)</WithHelp>}>
             <Table
               size='small'
@@ -313,6 +356,8 @@ function FeeKpis() {
       </Spin>
 
       {reminderRow && <FeeReminderModal row={reminderRow} onClose={closeReminder} />}
+      {bulkReminderOpen && <BulkFeeReminderModal month={month} monthKey={monthKey} onClose={closeBulkReminder} />}
+      {historyStudent && <FeeReminderHistoryModal student={historyStudent} onClose={closeHistory} />}
 
       {modalVisible && selectedStudent && (
         <FeeTracker

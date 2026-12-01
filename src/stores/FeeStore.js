@@ -1,14 +1,34 @@
 import { create } from 'zustand';
 import { FeeService } from '@services/Fee';
+import userStore from '@stores/UserStore';
 
 // Incremented per KPI request so a slow response for a previously selected center
 // can't overwrite the KPIs of the center selected after it.
 let kpisRequestId = 0;
+// Same guard for the month-dues list (month / center can change quickly)
+let monthDuesRequestId = 0;
 
-const feeStore = create((set) => ({
+// Marks students as reminded just now in a list of KPI rows (rows carry `reminder`
+// from the server: { lastSentAt, lastSentBy, count, sentToday, lastStatus, lastError }).
+// `status` is the new message's WhatsApp status (bulk sends start as "queued").
+const withReminded = (rows, studentIds, sentBy, status) => {
+  if (!rows?.length) return rows;
+  const ids = new Set(studentIds.map(String));
+  const lastSentAt = new Date().toISOString();
+  return rows.map((row) => (ids.has(String(row.studentId))
+    ? {
+      ...row,
+      reminder: { lastSentAt, lastSentBy: sentBy, count: (row.reminder?.count || 0) + 1, sentToday: true, lastStatus: status || null, lastError: null },
+    }
+    : row));
+};
+
+const feeStore = create((set, get) => ({
   feeDetails: null,
   kpis: null,
   kpisLoading: false,
+  monthDues: null,
+  monthDuesLoading: false,
   loading: false,
   error: null,
   getFeeKpis: async (filters = {}) => {
@@ -30,6 +50,7 @@ const feeStore = create((set) => ({
     try {
       const response = await FeeService.sendFeeReminder(payload);
       set({ loading: false });
+      get().markReminded([payload.studentId], response.data?.status);
       return response.data;
     } catch (error) {
       set({ error: error.message, loading: false });
@@ -41,6 +62,47 @@ const feeStore = create((set) => ({
   previewFeeReminder: async (payload) => {
     const response = await FeeService.previewFeeReminder(payload);
     return response.data;
+  },
+  // filters: { query: { center_id, month: 'YYYY-MM' } }
+  getMonthDues: async (filters = {}) => {
+    const requestId = ++monthDuesRequestId;
+    set({ monthDuesLoading: true });
+    try {
+      const response = await FeeService.getMonthDues(filters);
+      if (requestId !== monthDuesRequestId) return;
+      set({ monthDues: response.data, monthDuesLoading: false });
+      return response.data;
+    } catch (error) {
+      if (requestId !== monthDuesRequestId) return;
+      set({ monthDuesLoading: false });
+      throw error;
+    }
+  },
+  // Send list for the bulk reminder dialog: { month, templateProblem, recipients }
+  previewBulkFeeReminder: async (payload) => {
+    const response = await FeeService.previewBulkFeeReminder(payload);
+    return response.data;
+  },
+  // Queues the reminders; returns { campaignId, queued, studentIds, skipped }
+  sendBulkFeeReminder: async (payload) => {
+    const response = await FeeService.sendBulkFeeReminder(payload);
+    get().markReminded(response.data?.studentIds || [], 'queued');
+    return response.data;
+  },
+  getFeeReminderHistory: async (studentId) => {
+    const response = await FeeService.getFeeReminderHistory(studentId);
+    return response.data;
+  },
+  // Reflect a just-sent reminder in the KPI tables without refetching them, so the
+  // row's Reminder button disables at once (one reminder per student per day).
+  markReminded: (studentIds = [], status = null) => {
+    if (!studentIds.length) return;
+    const sentBy = userStore.getState().user?.username || null;
+    const { kpis, monthDues } = get();
+    set({
+      kpis: kpis ? { ...kpis, topDefaulters: withReminded(kpis.topDefaulters, studentIds, sentBy, status) } : kpis,
+      monthDues: monthDues ? { ...monthDues, students: withReminded(monthDues.students, studentIds, sentBy, status) } : monthDues,
+    });
   },
   getFeeDetailsByStudent: async (studentId) => {
     set({ loading: true, error: null });

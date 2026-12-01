@@ -24,3 +24,13 @@ export const dueStatusTag = (due) => {
   if (due?.status === 'billed') return { label: 'Invoiced', color: 'orange' };
   return { label: 'Due', color: 'blue' };
 };
+
+// Fee plan type of a Fee KPI row: monthly installments, or a one-time / partial plan's due.
+// Shared by the KPI tables (tags) and their exports (labels).
+export const FEE_TYPE_TAGS = {
+  installment: { label: 'Installment', color: 'purple' },
+  single: { label: 'One time', color: 'orange' },
+  partial: { label: 'Partial', color: 'gold' },
+};
+
+export const feeTypeLabel = (type) => FEE_TYPE_TAGS[type]?.label || type || '';

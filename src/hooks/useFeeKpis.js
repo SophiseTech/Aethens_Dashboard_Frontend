@@ -63,6 +63,16 @@ function useFeeKpis() {
   const openReminder = useCallback((row) => setReminderRow(row), []);
   const closeReminder = useCallback(() => setReminderRow(null), []);
 
+  // Bulk reminder dialog (for the month selected in the Due list)
+  const [bulkReminderOpen, setBulkReminderOpen] = useState(false);
+  const openBulkReminder = useCallback(() => setBulkReminderOpen(true), []);
+  const closeBulkReminder = useCallback(() => setBulkReminderOpen(false), []);
+
+  // Student whose reminder history dialog is open: { studentId, studentName }
+  const [historyStudent, setHistoryStudent] = useState(null);
+  const openHistory = useCallback((row) => setHistoryStudent({ studentId: row.studentId, studentName: row.studentName }), []);
+  const closeHistory = useCallback(() => setHistoryStudent(null), []);
+
   return {
     kpis,
     loading,
@@ -74,6 +84,12 @@ function useFeeKpis() {
     reminderRow,
     openReminder,
     closeReminder,
+    bulkReminderOpen,
+    openBulkReminder,
+    closeBulkReminder,
+    historyStudent,
+    openHistory,
+    closeHistory,
   };
 }
 

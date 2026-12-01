@@ -35,6 +35,21 @@ export const FeeService = {
   previewFeeReminder: (payload) => {
     return post(`/fees/reminder/preview`, payload);
   },
+  // Due This Month list for any month — filters: { query: { center_id, month: 'YYYY-MM' } }
+  getMonthDues: (filters = {}) => {
+    return post(`/fees/kpis/month-dues`, { filters });
+  },
+  // payload: { center_id, month }
+  previewBulkFeeReminder: (payload) => {
+    return post(`/fees/reminder/bulk/preview`, payload);
+  },
+  // payload: { center_id, month, includeAll, studentIds } — studentIds: the reviewed send list
+  sendBulkFeeReminder: (payload) => {
+    return post(`/fees/reminder/bulk`, payload);
+  },
+  getFeeReminderHistory: (studentId) => {
+    return get(`/fees/reminder/history/${studentId}`);
+  },
   generatePartialBalanceBill: (feeAccountId) => {
     return post(`/fees/${feeAccountId}/generate-partial-bill`);
   },
