@@ -5,6 +5,7 @@ import { ROLES, SELF_ATTENDANCE_ROLES } from '@utils/constants';
 import { Flex, Spin } from 'antd';
 import { lazy, Suspense } from 'react';
 import { Navigate } from 'react-router-dom';
+import ConvocationPopup from '@components/ConvocationPopup'; // convocation: temporary, remove after Dec 6
 // ✅ Define lazy imports ONCE here. Every role dashboard is lazy — a static import
 // here would pull its dependencies (e.g. the 564 KB charts chunk) in before the
 // current role's dashboard can start loading.
@@ -52,6 +53,7 @@ function Dashboard() {
 
   return (
     <Title title={title}>
+      <ConvocationPopup /> {/* convocation: temporary, remove after Dec 6 */}
       <Suspense fallback={<Spin />}>
         <Flex vertical gap={20}>
           {showMyCalendar && <MyCalendarWidget />}

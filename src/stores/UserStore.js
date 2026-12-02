@@ -16,15 +16,13 @@ const userStore = create((set, get) => ({
   summary: {},
   // Filters of the last getSummary call, so the "Enrolled Students" list matches the count
   summaryFilters: null,
-  // Set on every successful login; the convocation popup (hooks/useConvocationPopup) reads it
-  convocationPopupOpen: false,
   login: async ({ email, password }) => {
     try {
       if (!email || !password) throw new Error("Please provide username or password")
       set({ loading: true })
       const { user, token, permissions } = await authService.Login({ email, password })
       localStorage.setItem('jwt_token', token);
-      set({ user: user, permissions, isAuthenticated: true, convocationPopupOpen: true })
+      set({ user: user, permissions, isAuthenticated: true })
     } catch (error) {
       throw new Error(error)
     } finally {
@@ -49,7 +47,6 @@ const userStore = create((set, get) => ({
   // Must NOT touch push: don't call subscription.unsubscribe() or remove the server
   // link. The browser's push endpoint is shared by every account that has logged in
   // here, and each keeps receiving (labelled by account) after logging out.
-  closeConvocationPopup: () => set({ convocationPopupOpen: false }),
   logOut: async () => {
     localStorage.removeItem("jwt_token")
     set({

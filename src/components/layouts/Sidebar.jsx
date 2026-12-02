@@ -1,7 +1,6 @@
 import Sidebar from '@components/Sidebar';
 import AnnouncementModal from '@components/AnnouncementModal';
 import PushPromptModal from '@components/PushPromptModal';
-import ConvocationPopup from '@components/ConvocationPopup';
 import PwaInstallModal from '@components/PwaInstallModal';
 import ForUserGuard from '@components/ForUserGuard';
 import { ConfigProvider, Layout } from 'antd'
@@ -28,7 +27,6 @@ function SidebarLayout() {
       {/* <AnnouncementModal /> */}
       <PwaInstallModal />
       <PushPromptModal />
-      <ConvocationPopup />
       <ForUserGuard />
       <ConfigProvider theme={theme}>
         <div className='overflow-auto w-full h-screen max-h-screen app-content'>
