@@ -5,6 +5,7 @@ import { ArrowLeftOutlined, LinkOutlined, ProfileOutlined } from "@ant-design/ic
 import useWhatsAppThread from "@hooks/useWhatsAppThread";
 import useLinkedEnquiryDrawer from "@hooks/useLinkedEnquiryDrawer";
 import { conversationLinkTag } from "@utils/whatsappInbox";
+import { resolveContactName } from "@utils/whatsappQuickReply";
 import EnquiryDetailsDrawer from "@pages/Enquiries/Component/EnquiryDetailsDrawer";
 import MessageList from "./MessageList";
 import ReplyBox from "./ReplyBox";
@@ -91,6 +92,7 @@ function ChatThread({ onBack }) {
         conversationId={conversation._id}
         windowOpen={thread.windowOpen}
         windowRemaining={thread.windowRemaining}
+        contactName={resolveContactName(conversation)}
       />
 
       <LinkConversationModal open={linkOpen} onClose={() => setLinkOpen(false)} phone={conversation.phone} />

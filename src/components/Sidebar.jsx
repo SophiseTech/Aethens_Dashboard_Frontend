@@ -24,6 +24,7 @@ import {
   UserOutlined,
   FileTextOutlined,
   WhatsAppOutlined,
+  ThunderboltOutlined,
   LinkOutlined,
 } from "@ant-design/icons";
 
@@ -228,6 +229,12 @@ const getMenuConfig = (role) => {
       icon: <WhatsAppOutlined />,
       key: "whatsapp-inbox",
       path: "/manager/whatsapp-inbox",
+    },
+    {
+      label: "Quick Replies",
+      icon: <ThunderboltOutlined />,
+      key: "whatsapp-quick-replies",
+      path: "/manager/whatsapp-quick-replies",
     },
     {
       label: "Notifications",

@@ -32,6 +32,7 @@ const ManagerCourseHistory = lazy(() => import("@pages/CourseHistory/ManagerCour
 const ManagerAnnouncementPage = lazy(() => import("@pages/Announcement/ManagerAnnouncement"))
 const WhatsAppCampaigns = lazy(() => import("@pages/WhatsAppCampaigns"))
 const WhatsAppInbox = lazy(() => import("@pages/WhatsAppInbox"))
+const WhatsAppQuickReplies = lazy(() => import("@pages/WhatsAppQuickReplies"))
 const EnquiryDocumentSets = lazy(() => import("@pages/EnquiryDocumentSets"))
 const Notifications = lazy(() => import("@pages/Notifications/Notifications"))
 const ReviewSubmission = lazy(() => import("@pages/FinalProject/ReviewSubmission"))
@@ -230,6 +231,13 @@ export const managerRoutes = [
               <LazyLoader element={<WhatsAppInbox />} />
             ),
             title: "WhatsApp Inbox",
+          },
+          {
+            path: "/manager/whatsapp-quick-replies",
+            element: (
+              <LazyLoader element={<WhatsAppQuickReplies />} />
+            ),
+            title: "WhatsApp Quick Replies",
           },
           {
             path: "/manager/enquiry-document-sets",

@@ -3,11 +3,12 @@ import { Alert, Button, Form, Input, Select, Typography } from "antd";
 import { SendOutlined } from "@ant-design/icons";
 import CustomInput from "@components/form/CustomInput";
 import useWhatsAppReply from "@hooks/useWhatsAppReply";
+import QuickReplyPicker from "./QuickReplyPicker";
 
 const { Text } = Typography;
 
-function ReplyBox({ conversationId, windowOpen, windowRemaining }) {
-  const reply = useWhatsAppReply({ windowOpen, conversationId });
+function ReplyBox({ conversationId, windowOpen, windowRemaining, contactName }) {
+  const reply = useWhatsAppReply({ windowOpen, conversationId, contactName });
 
   if (!reply.templateMode) {
     return (
@@ -20,11 +21,12 @@ function ReplyBox({ conversationId, windowOpen, windowRemaining }) {
             Send a template
           </Button>
         </div>
-        <div className="flex items-end gap-2">
+        <div className="relative flex items-end gap-2">
+          <QuickReplyPicker picker={reply.quickReplies} />
           <Input.TextArea
             autoSize={{ minRows: 1, maxRows: 6 }}
             maxLength={4096}
-            placeholder="Type a message (Enter to send, Shift+Enter for a new line)"
+            placeholder='Type a message, or "/" for quick replies (Enter to send, Shift+Enter for a new line)'
             value={reply.text}
             onChange={(e) => reply.setText(e.target.value)}
             onKeyDown={reply.onTextKeyDown}
@@ -95,6 +97,7 @@ ReplyBox.propTypes = {
   conversationId: PropTypes.string.isRequired,
   windowOpen: PropTypes.bool,
   windowRemaining: PropTypes.string,
+  contactName: PropTypes.string,
 };
 
 export default ReplyBox;

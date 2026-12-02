@@ -4,6 +4,7 @@ import { useStore } from "zustand";
 import useWhatsAppInboxStore from "@stores/WhatsAppInboxStore";
 import useWhatsAppTemplateStore from "@stores/WhatsAppTemplateStore";
 import useAlert from "@hooks/useAlert";
+import useQuickReplyPicker from "@hooks/useQuickReplyPicker";
 import { isSendableTemplate, substituteTemplate } from "@utils/whatsappTemplate";
 
 const templateKey = (template) => `${template.name}:${template.language}`;
@@ -11,7 +12,7 @@ const NO_VALUES = {};
 
 // The reply box: free text while the 24-hour window is open, otherwise (or on
 // request) an approved template with its variables filled in.
-function useWhatsAppReply({ windowOpen, conversationId }) {
+function useWhatsAppReply({ windowOpen, conversationId, contactName = null }) {
   const sending = useStore(useWhatsAppInboxStore, (s) => s.sending);
   const sendReply = useStore(useWhatsAppInboxStore, (s) => s.sendReply);
   const sendTemplate = useStore(useWhatsAppInboxStore, (s) => s.sendTemplate);
@@ -24,6 +25,13 @@ function useWhatsAppReply({ windowOpen, conversationId }) {
   const [text, setText] = useState("");
   const [templateMode, setTemplateMode] = useState(!windowOpen);
   const [selectedKey, setSelectedKey] = useState(null);
+  // "/" quick replies: free text inside the 24-hour window only
+  const quickReplies = useQuickReplyPicker({
+    text,
+    setText,
+    enabled: windowOpen && !templateMode,
+    contactName,
+  });
   const variableValues = Form.useWatch((values) => values, templateForm) || NO_VALUES;
 
   // Each conversation starts in the mode its window allows, with an empty draft.
@@ -76,8 +84,9 @@ function useWhatsAppReply({ windowOpen, conversationId }) {
     }
   };
 
-  // Enter sends; Shift+Enter adds a new line.
+  // Enter sends; Shift+Enter adds a new line. The quick reply picker gets the key first.
   const onTextKeyDown = (event) => {
+    if (quickReplies.onKeyDown(event)) return;
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       submitText();
@@ -104,6 +113,7 @@ function useWhatsAppReply({ windowOpen, conversationId }) {
     setText,
     onTextKeyDown,
     submitText,
+    quickReplies,
     templateMode,
     // Templates are always allowed; free text only inside the window.
     canUseText: windowOpen,
