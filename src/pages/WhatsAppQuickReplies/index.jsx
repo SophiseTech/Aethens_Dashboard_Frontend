@@ -1,5 +1,6 @@
 import { Button, Popconfirm, Space, Switch, Table, Typography } from "antd";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import Title from "@components/layouts/Title";
 import useWhatsAppQuickReplies from "@hooks/useWhatsAppQuickReplies";
 import QuickReplyForm from "./QuickReplyForm";
 
@@ -41,7 +42,8 @@ export default function WhatsAppQuickReplies() {
   ];
 
   return (
-    <div className="space-y-3">
+    <Title title="WhatsApp Quick Replies">
+      <div className="space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <Text type="secondary" className="text-sm">
           In the WhatsApp inbox, type <Text code>/</Text> at the start of a reply (24-hour window only) to insert one of these.
@@ -66,6 +68,7 @@ export default function WhatsAppQuickReplies() {
         onSave={qr.save}
         onClose={qr.closeEditor}
       />
-    </div>
+      </div>
+    </Title>
   );
 }
