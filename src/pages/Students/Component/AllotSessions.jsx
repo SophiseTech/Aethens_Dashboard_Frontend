@@ -62,6 +62,8 @@ function AllotSessions({ student }) {
 
     console.log(values);
     if (sessionType === "regular") {
+      // Regular allotment is driven by the course; the count field is only for additional slots
+      delete values.customSessionCount;
       await bookSession(values)
     } else {
       await bookAdditionalSession(values)
@@ -72,7 +74,7 @@ function AllotSessions({ student }) {
   const initialValues = {
     sessionSchedule: [{ date: dayjs(), session_id: null }],
     type: (!studentActiveSession || studentActiveSession?.slotCount > 0) ? "additional" : "regular",
-    customSessionCount: 0
+    customSessionCount: 1
   }
 
   const slotTypeOptions = [
@@ -105,7 +107,9 @@ function AllotSessions({ student }) {
             maxItems={sessionType === "regular" ? 7 : 1}
             countMode={sessionType === "regular" ? "batch" : "day"}
           />
-          <CustomInput type='number' name={"customSessionCount"} label={"Number of sessions to allot"} placeholder={10} className='w-full' required={false} />
+          {sessionType === "additional" && (
+            <CustomInput type='number' name={"customSessionCount"} label={"Number of sessions to allot"} placeholder={1} min={1} className='w-full' required={false} />
+          )}
           <CustomSubmit className='bg-primary' label='Submit' loading={loading} />
         </CustomForm>
       </Modal>

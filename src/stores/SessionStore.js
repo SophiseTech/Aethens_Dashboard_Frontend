@@ -93,9 +93,9 @@ const SessionStore = create((set, get) => ({
       console.log(data);
 
       if (!data || !data.sessions) throw new Error("Bad Data")
-      const slot = await sessionService.bookAdditionalSession(data)
+      const slots = await sessionService.bookAdditionalSession(data)
       const { slots: prevSlots } = slotStore.getState()
-      slotStore.setState({ slots: [...prevSlots, slot] })
+      slotStore.setState({ slots: [...prevSlots, ...slots] })
       handleSuccess("Slot(s) booked succesfully.")
     } catch (error) {
       handleInternalError(error)
