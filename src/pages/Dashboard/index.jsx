@@ -14,7 +14,7 @@ const Student = lazy(() => import('@pages/Dashboard/Student'));
 const Manager = lazy(() => import('@pages/Dashboard/Manager'));
 const Admin = lazy(() => import('@pages/Dashboard/Admin'));
 const MediaManager = lazy(() => import('@pages/Dashboard/MediaManager'));
-const ManagerStudents = lazy(() => import('@pages/Students/ManagerStudents'));
+const Faculty = lazy(() => import('@pages/Dashboard/Faculty'));
 const MyCalendarWidget = lazy(() => import('@pages/Dashboard/Components/MyCalendarWidget'));
 
 function Dashboard() {
@@ -22,9 +22,10 @@ function Dashboard() {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   // Matches the "Home" tab students see below the desktop breakpoint.
   const title = user.role === ROLES.STUDENT && !isDesktop ? "Home" : "Dashboard";
-  // Personal calendar for every staff role except admin (and roles redirected away below)
+  // Personal calendar for every staff role except admin (and roles redirected away below).
+  // Faculty get it on their own dashboard (Faculty.jsx), so it isn't shown twice.
   const showMyCalendar = SELF_ATTENDANCE_ROLES.includes(user.role)
-    && ![ROLES.MEDIA_MANAGER, ROLES.PURCHASE_MANAGER, ROLES.SALES_EXECUTIVE].includes(user.role);
+    && ![ROLES.MEDIA_MANAGER, ROLES.PURCHASE_MANAGER, ROLES.SALES_EXECUTIVE, ROLES.FACULTY].includes(user.role);
 
   const renderDashboard = () => {
     switch (user.role) {
@@ -35,7 +36,7 @@ function Dashboard() {
       case ROLES.ADMIN:
         return <Admin />;
       case ROLES.FACULTY:
-        return <ManagerStudents />;
+        return <Faculty />;
       case ROLES.OPERATIONS_MANAGER:
         return <Admin />;
       case ROLES.ACADEMIC_MANAGER:

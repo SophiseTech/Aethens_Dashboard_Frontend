@@ -48,7 +48,7 @@ export const facultyRoutes = [
         element: <SidebarLayout />,
         children: [
           {
-            path: "/",
+            path: "/faculty/students",
             element: <LazyLoader element={<ManagerStudents />} />,
             title: "Students"
           },

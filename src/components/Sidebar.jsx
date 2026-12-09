@@ -514,7 +514,7 @@ const getMenuConfig = (role) => {
       label: "Students",
       icon: <SolutionOutlined />,
       key: "students",
-      path: "/",
+      path: "/faculty/students",
     },
     {
       label: "Courses",
@@ -794,7 +794,7 @@ const getMenuConfig = (role) => {
     case ROLES.ACADEMIC_MANAGER:
       return [...commonItems, ...academicManagerItems];
     case ROLES.FACULTY:
-      return facultyItems;
+      return [...commonItems, ...facultyItems];
     case ROLES.OPERATIONS_MANAGER:
       return [...commonItems, ...operationsManagerItems];
     case ROLES.STUDENT:

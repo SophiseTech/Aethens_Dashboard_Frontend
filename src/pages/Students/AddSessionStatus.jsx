@@ -12,11 +12,16 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { isUserActive } from '@utils/helper';
 import handleInternalError from '@utils/handleInternalError';
 import { useStore } from 'zustand';
+import userStore from '@stores/UserStore';
+import { ROLES } from '@utils/constants';
 
 function AddSessionStatus() {
     const { studentId } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
+    const { user } = userStore();
+    // Faculty's student list is its own page; other roles keep "/".
+    const studentsListPath = user.role === ROLES.FACULTY ? '/faculty/students' : '/';
     const [student, setStudent] = useState(null);
     const [loading, setLoading] = useState(true);
     const [enrollment, setEnrollment] = useState(null);
@@ -72,11 +77,11 @@ function AddSessionStatus() {
                     }
                 } else {
                     // Fallback: redirect back to students list if no student data
-                    navigate('/');
+                    navigate(studentsListPath);
                 }
             } catch (error) {
                 handleInternalError(error);
-                navigate('/');
+                navigate(studentsListPath);
             } finally {
                 setLoading(false);
             }
@@ -85,10 +90,10 @@ function AddSessionStatus() {
         if (studentId) {
             fetchStudent();
         }
-    }, [studentId, navigate, getFacultyRemarks, getCourse, location.state]);
+    }, [studentId, navigate, getFacultyRemarks, getCourse, location.state, studentsListPath]);
 
     const handleBack = () => {
-        navigate('/');
+        navigate(studentsListPath);
     };
 
     if (loading || !student) {

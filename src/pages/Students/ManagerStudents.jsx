@@ -6,12 +6,12 @@ const ManagerStudentList = lazy(() => import('@pages/Students/Component/ManagerS
 
 function ManagerStudents() {
   return (
-    <div className='space-y-5'>
+    <Title title="Students">
       <StudentSearch />
       <Suspense fallback={<Loader />}>
         <ManagerStudentList />
       </Suspense>
-    </div>
+    </Title>
   )
 }
 
