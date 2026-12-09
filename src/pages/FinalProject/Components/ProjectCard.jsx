@@ -36,10 +36,10 @@ function ProjectCard({ project, handleViewProjectDetails }) {
             </div>
             <div>
               <Title level={4} className="!mb-0 text-gray-900">
-                {project.course?.course_name || project.title}
+                {project.courseId?.course_name || project.title}
               </Title>
               <Text type="secondary" className="text-sm">
-                {project.course?.code || project.course?._id}
+                {project.courseId?.code || project.courseId?._id}
               </Text>
             </div>
           </div>
@@ -56,6 +56,11 @@ function ProjectCard({ project, handleViewProjectDetails }) {
 
           {/* Status and Faculty Tags */}
           <Space size="middle" className="mb-4" wrap>
+            {project.courseId?.level && (
+              <Tag color="blue" className="px-3 py-1 rounded-full font-medium">
+                {project.courseId.level.replace(/^level/i, 'Level ')}
+              </Tag>
+            )}
             <Tag
               icon={project.statusIcon}
               color={project.statusColor}

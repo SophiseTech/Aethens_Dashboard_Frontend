@@ -38,7 +38,8 @@ function useStudentDashboardView() {
     enrollment,
     enrollmentLoading,
     enrollmentResolved,
-    isDiploma
+    isDiploma,
+    centerContact: enrollment?.centerContact ?? null
   }
 
   return { dashboardInfo }

@@ -3,6 +3,7 @@ import { Modal, Form, Input, InputNumber, Select, Button, Radio, Tabs, message }
 import { PlusOutlined } from '@ant-design/icons';
 import courseStore from '@stores/CourseStore';
 import { DEFAULT_COURSE_LEVEL, DEFAULT_NUMBER_OF_INSTALLMENTS } from '@utils/constants';
+import { toCourseLevel } from '@utils/helper';
 import ModulesFormSection from './ModulesFormSection';
 import ImagesSelector from './ImagesSelector';
 import MaterialItemsSelector from './MaterialItemsSelector';
@@ -61,7 +62,7 @@ function AddCourseModal() {
                     type: values.duration_type,
                 },
                 syllabusType: values.syllabusType || 'general',
-                level: values.level || DEFAULT_COURSE_LEVEL,
+                level: toCourseLevel(values.level) || DEFAULT_COURSE_LEVEL,
                 numberOfInstallments: values.numberOfInstallments || DEFAULT_NUMBER_OF_INSTALLMENTS,
             };
 
@@ -122,7 +123,7 @@ function AddCourseModal() {
                     initialValues={{
                         duration_type: 'month',
                         syllabusType: 'general',
-                        level: DEFAULT_COURSE_LEVEL,
+                        level: [DEFAULT_COURSE_LEVEL],
                         numberOfInstallments: DEFAULT_NUMBER_OF_INSTALLMENTS,
                     }}
                 >

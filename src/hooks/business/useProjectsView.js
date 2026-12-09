@@ -1,7 +1,7 @@
 import { useFinalProject } from "@hooks/useFinalProject";
 import useUser from "@hooks/useUser";
 import { ROLES } from "@utils/constants";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 function useProjectsView() {
@@ -9,6 +9,7 @@ function useProjectsView() {
   const { studentId } = useParams()
   const { listProjects, projectsInfo, loading } = useFinalProject()
   const nav = useNavigate()
+  const [showAllLevels, setShowAllLevels] = useState(false)
 
   const viewContext = {
     userRole: user.role,
@@ -29,7 +30,9 @@ function useProjectsView() {
 
   useEffect(() => {
     listProjects({
-      query: { studentId: viewContext.targetStudentId, },
+      // Default: the current level only. "All levels" is ordered oldest first.
+      query: { studentId: viewContext.targetStudentId, levelScope: showAllLevels ? "all" : "current" },
+      pagination: { page: 1, limit: 10, sort: { createdAt: 1 } },
       populate: [
         {
           path: "studentId",
@@ -41,18 +44,20 @@ function useProjectsView() {
         },
         {
           path: 'courseId',
-          select: "course_name"
+          select: "course_name level"
         }
       ]
     })
-  }, [viewContext.targetStudentId, projectsInfo.pagination]);
+  }, [viewContext.targetStudentId, projectsInfo.pagination, showAllLevels]);
 
 
   return {
     projectsInfo,
     loading,
     viewContext,
-    handleViewProjectDetails
+    handleViewProjectDetails,
+    showAllLevels,
+    toggleAllLevels: () => setShowAllLevels(prev => !prev)
   }
 }
 

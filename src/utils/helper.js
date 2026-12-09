@@ -437,6 +437,13 @@ export function capitalize(str) {
   return str.charAt(0).toUpperCase() + str.slice(1)
 }
 
+// Level inputs use Select mode="tags", which yields an array (e.g. ["level3"]).
+// The server stores level as a string, so unwrap it. Returns null when empty.
+export const toCourseLevel = (value) => {
+  const level = Array.isArray(value) ? value[0] : value
+  return typeof level === "string" && level.trim() ? level.trim() : null
+}
+
 export function isGlobalUser(user) {
   return GLOBAL_USER_ROLES.includes(user.role)
 }

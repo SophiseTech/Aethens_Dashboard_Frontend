@@ -3,7 +3,7 @@ import { statusConfig } from '@pages/FinalProject';
 import userStore from '@stores/UserStore';
 import { formatDate } from '@utils/helper';
 import permissions from '@utils/permissions';
-import { Button, Card, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Space, Tag, Typography } from 'antd';
 const { Title, Paragraph, Text } = Typography;
 
 function PhaseCard({ phase, onViewPhase, onSkipPhase, disabled = false, createLoading = false }) {
@@ -29,6 +29,20 @@ function PhaseCard({ phase, onViewPhase, onSkipPhase, disabled = false, createLo
           <Paragraph className="mb-3 text-gray-600" ellipsis={{ rows: 2 }}>
             {phase.description}
           </Paragraph>
+
+          {phase.latestSubmission?.status === 'rejected' && phase.latestSubmission?.remark && (
+            <Alert
+              type="error"
+              showIcon
+              className="mb-3"
+              message="Rejection reason"
+              description={
+                <Paragraph className="!mb-0" ellipsis={{ rows: 2, expandable: true, symbol: 'more' }}>
+                  {phase.latestSubmission.remark}
+                </Paragraph>
+              }
+            />
+          )}
 
           <Space size={[0, 8]} wrap className="mb-3">
             <Tag icon={config.icon} color={config.color}>

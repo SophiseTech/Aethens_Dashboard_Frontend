@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Modal, Form, Input, InputNumber, Select, Radio, Tabs, message } from 'antd';
 import courseStore from '@stores/CourseStore';
 import { DEFAULT_COURSE_LEVEL, DEFAULT_NUMBER_OF_INSTALLMENTS } from '@utils/constants';
+import { toCourseLevel } from '@utils/helper';
 import ModulesFormSection from './ModulesFormSection';
 import ImagesSelector from './ImagesSelector';
 import MaterialItemsSelector from './MaterialItemsSelector';
@@ -29,7 +30,7 @@ function EditCourseModal({ course, visible, onCancel, onSave }) {
                 duration_count: course.duration?.count,
                 duration_type: course.duration?.type || 'month',
                 syllabusType: course.syllabusType || 'general',
-                level: course.level || DEFAULT_COURSE_LEVEL,
+                level: [course.level || DEFAULT_COURSE_LEVEL],
                 numberOfInstallments: course.numberOfInstallments || DEFAULT_NUMBER_OF_INSTALLMENTS,
                 images: course.images || [],
                 modules: course.modules || [],
@@ -82,7 +83,7 @@ function EditCourseModal({ course, visible, onCancel, onSave }) {
                     type: values.duration_type,
                 },
                 syllabusType: values.syllabusType || 'general',
-                level: values.level || DEFAULT_COURSE_LEVEL,
+                level: toCourseLevel(values.level) || DEFAULT_COURSE_LEVEL,
                 numberOfInstallments: values.numberOfInstallments || DEFAULT_NUMBER_OF_INSTALLMENTS,
             };
 

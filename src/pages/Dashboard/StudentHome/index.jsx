@@ -3,15 +3,16 @@ import useStudentHomeFeed from '@hooks/business/useStudentHomeFeed'
 import NextSession from '@pages/Dashboard/StudentHome/NextSession'
 import HomeSection from '@pages/Dashboard/StudentHome/HomeSection'
 import { LinkRow, SessionRow } from '@pages/Dashboard/StudentHome/HomeRows'
+import CenterSupportBox from '@components/student/CenterSupportBox'
 
 // Phone/tablet home screen for students. Desktop keeps the widget dashboard.
-function StudentHome({ isDiploma, finalProject }) {
+function StudentHome({ isDiploma, finalProject, centerContact }) {
   return isDiploma
     ? <DiplomaHome finalProject={finalProject} />
-    : <RegularHome finalProject={finalProject} />
+    : <RegularHome finalProject={finalProject} centerContact={centerContact} />
 }
 
-const RegularHome = ({ finalProject }) => {
+const RegularHome = ({ finalProject, centerContact }) => {
   const schedule = useRegularSchedule()
   return (
     <HomeLayout
@@ -19,6 +20,7 @@ const RegularHome = ({ finalProject }) => {
       finalProject={finalProject}
       emptyAction={{ to: '/slots', label: 'Book a session' }}
       showProject
+      extra={<CenterSupportBox contact={centerContact} />}
     />
   )
 }
@@ -28,7 +30,7 @@ const DiplomaHome = ({ finalProject }) => {
   return <HomeLayout schedule={schedule} finalProject={finalProject} />
 }
 
-const HomeLayout = ({ schedule, finalProject, emptyAction, showProject = false }) => {
+const HomeLayout = ({ schedule, finalProject, emptyAction, showProject = false, extra = null }) => {
   const { nextSession, laterSessions, progress, loading, confirmMarkAbsent } = schedule
   const feed = useStudentHomeFeed(finalProject)
 
@@ -41,6 +43,8 @@ const HomeLayout = ({ schedule, finalProject, emptyAction, showProject = false }
         onMarkAbsent={confirmMarkAbsent}
         emptyAction={emptyAction}
       />
+
+      {extra}
 
       {laterSessions.length > 0 && (
         <HomeSection title='Coming up' link={{ to: '/slots', label: 'All sessions' }}>

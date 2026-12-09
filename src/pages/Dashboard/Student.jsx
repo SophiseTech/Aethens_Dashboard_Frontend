@@ -3,6 +3,7 @@ import { Col, Row, Skeleton } from 'antd';
 import useStudentDashboardView from '@hooks/business/useStudentDashboardView';
 import useMediaQuery, { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import StudentHome, { StudentHomePlaceholder } from '@pages/Dashboard/StudentHome';
+import CenterSupportBox from '@components/student/CenterSupportBox';
 
 const Attendance = lazy(() => import('@pages/Dashboard/widgets/Attendance'));
 const DiplomaTimetable = lazy(() => import('@pages/Dashboard/widgets/DiplomaTimetable'));
@@ -22,7 +23,13 @@ function Student() {
   // Only one layout is mounted, so the widgets don't fetch twice.
   if (!isDesktop) {
     if (!dashboardInfo.enrollmentResolved) return <StudentHomePlaceholder />
-    return <StudentHome isDiploma={dashboardInfo.isDiploma} finalProject={dashboardInfo.finalProject} />
+    return (
+      <StudentHome
+        isDiploma={dashboardInfo.isDiploma}
+        finalProject={dashboardInfo.finalProject}
+        centerContact={dashboardInfo.centerContact}
+      />
+    )
   }
 
   return (
@@ -33,6 +40,7 @@ function Student() {
           <CourseStatWidget finalProject={dashboardInfo.finalProject} />
           <div className='flex gap-5'>
             <div className='flex flex-col gap-5 w-1/2'>
+              {!dashboardInfo.isDiploma && <CenterSupportBox contact={dashboardInfo.centerContact} />}
               <Announcement />
               <Updates />
             </div>
