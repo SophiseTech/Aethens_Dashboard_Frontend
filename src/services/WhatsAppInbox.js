@@ -25,6 +25,11 @@ export async function sendReply(conversationId, text) {
   return res.data;
 }
 
+export async function sendMedia(conversationId, { data, mimeType, filename, caption }) {
+  const res = await post(`${BASE}/conversations/${conversationId}/media`, { data, mimeType, filename, caption });
+  return res.data;
+}
+
 export async function sendTemplate(conversationId, { templateName, language, variables }) {
   const res = await post(`${BASE}/conversations/${conversationId}/template`, { templateName, language, variables });
   return res.data;

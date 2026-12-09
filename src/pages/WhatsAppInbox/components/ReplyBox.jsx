@@ -1,14 +1,17 @@
 import PropTypes from "prop-types";
-import { Alert, Button, Form, Input, Select, Typography } from "antd";
-import { SendOutlined } from "@ant-design/icons";
+import { useRef } from "react";
+import { Alert, Button, Form, Input, Select, Tag, Typography } from "antd";
+import { PaperClipOutlined, SendOutlined } from "@ant-design/icons";
 import CustomInput from "@components/form/CustomInput";
 import useWhatsAppReply from "@hooks/useWhatsAppReply";
+import { MEDIA_ACCEPT } from "@utils/whatsappMedia";
 import QuickReplyPicker from "./QuickReplyPicker";
 
 const { Text } = Typography;
 
 function ReplyBox({ conversationId, windowOpen, windowRemaining, contactName }) {
   const reply = useWhatsAppReply({ windowOpen, conversationId, contactName });
+  const fileInputRef = useRef(null);
 
   if (!reply.templateMode) {
     return (
@@ -21,12 +24,40 @@ function ReplyBox({ conversationId, windowOpen, windowRemaining, contactName }) 
             Send a template
           </Button>
         </div>
+        {reply.attachment ? (
+          <div>
+            <Tag closable onClose={reply.clearAttachment} className="!mr-0 max-w-full truncate">
+              <PaperClipOutlined /> {reply.attachment.name}
+            </Tag>
+          </div>
+        ) : null}
         <div className="relative flex items-end gap-2">
           <QuickReplyPicker picker={reply.quickReplies} />
+          <Button
+            icon={<PaperClipOutlined />}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={reply.sending}
+            aria-label="Attach a file"
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={MEDIA_ACCEPT}
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) reply.attachFile(file);
+              e.target.value = "";
+            }}
+          />
           <Input.TextArea
             autoSize={{ minRows: 1, maxRows: 6 }}
             maxLength={4096}
-            placeholder='Type a message, or "/" for quick replies (Enter to send, Shift+Enter for a new line)'
+            placeholder={
+              reply.attachment
+                ? "Add a caption (optional), then press Send"
+                : 'Type a message, or "/" for quick replies (Enter to send, Shift+Enter for a new line)'
+            }
             value={reply.text}
             onChange={(e) => reply.setText(e.target.value)}
             onKeyDown={reply.onTextKeyDown}
@@ -37,7 +68,7 @@ function ReplyBox({ conversationId, windowOpen, windowRemaining, contactName }) 
             icon={<SendOutlined />}
             onClick={reply.submitText}
             loading={reply.sending}
-            disabled={!reply.text.trim()}
+            disabled={!reply.canSendText}
           />
         </div>
       </div>

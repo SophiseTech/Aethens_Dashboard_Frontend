@@ -3,16 +3,17 @@ import { useStore } from "zustand";
 import useWhatsAppInboxStore from "@stores/WhatsAppInboxStore";
 import useAlert from "@hooks/useAlert";
 
-// Signed S3 link for a customer's image/voice note/document. Images and audio
-// load right away so they render inline; documents only when opened.
+// Signed S3 link for a customer's image/voice note/document, or for a file the inbox
+// sent. Images and audio load right away so they render inline; documents only when opened.
+// Outbound template headers already carry their own url.
 function useWhatsAppMedia(message) {
   const resolveMediaUrl = useStore(useWhatsAppInboxStore, (s) => s.resolveMediaUrl);
   const alert = useAlert();
   const media = message.media;
   const isInbound = message.direction === "inbound";
-  const autoLoad = isInbound && ["image", "sticker", "audio", "video"].includes(media?.kind);
+  const autoLoad = ["image", "sticker", "audio", "video"].includes(media?.kind);
 
-  const [url, setUrl] = useState(isInbound ? null : media?.url || null);
+  const [url, setUrl] = useState(media?.url || null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -40,7 +41,8 @@ function useWhatsAppMedia(message) {
     // Open the tab during the click, before awaiting the link, so popup blockers allow it.
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
-    const link = isInbound ? await load() : url;
+    // Inbound files and outbound inbox files always fetch a fresh link; template headers have one.
+    const link = isInbound || !url ? await load() : url;
     if (link && tab) tab.location.href = link;
     else if (link) window.location.href = link;
     else {

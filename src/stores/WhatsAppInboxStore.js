@@ -4,6 +4,7 @@ import {
   getThread,
   markConversationRead,
   sendReply,
+  sendMedia,
   sendTemplate,
   linkConversation,
   getMediaUrl,
@@ -175,6 +176,19 @@ const useWhatsAppInboxStore = create((set, get) => ({
     set({ sending: true });
     try {
       await sendReply(conversationId, text);
+    } finally {
+      set({ sending: false });
+      await get().refreshThread();
+      get().fetchConversations({ silent: true });
+    }
+  },
+
+  // Same refresh-on-finish as sendReply: a failed file send is still saved as a row.
+  sendMedia: async (payload) => {
+    const conversationId = get().activeId;
+    set({ sending: true });
+    try {
+      await sendMedia(conversationId, payload);
     } finally {
       set({ sending: false });
       await get().refreshThread();

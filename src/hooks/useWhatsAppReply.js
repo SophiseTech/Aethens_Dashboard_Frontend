@@ -6,6 +6,7 @@ import useWhatsAppTemplateStore from "@stores/WhatsAppTemplateStore";
 import useAlert from "@hooks/useAlert";
 import useQuickReplyPicker from "@hooks/useQuickReplyPicker";
 import { isSendableTemplate, substituteTemplate } from "@utils/whatsappTemplate";
+import { attachmentError, readFileAsBase64 } from "@utils/whatsappMedia";
 
 const templateKey = (template) => `${template.name}:${template.language}`;
 const NO_VALUES = {};
@@ -15,6 +16,7 @@ const NO_VALUES = {};
 function useWhatsAppReply({ windowOpen, conversationId, contactName = null }) {
   const sending = useStore(useWhatsAppInboxStore, (s) => s.sending);
   const sendReply = useStore(useWhatsAppInboxStore, (s) => s.sendReply);
+  const sendFile = useStore(useWhatsAppInboxStore, (s) => s.sendMedia);
   const sendTemplate = useStore(useWhatsAppInboxStore, (s) => s.sendTemplate);
   const templates = useStore(useWhatsAppTemplateStore, (s) => s.templates);
   const templatesLoading = useStore(useWhatsAppTemplateStore, (s) => s.loading);
@@ -23,6 +25,8 @@ function useWhatsAppReply({ windowOpen, conversationId, contactName = null }) {
   const [templateForm] = Form.useForm();
 
   const [text, setText] = useState("");
+  // A file picked for the next free-text send. Its text box content becomes the caption.
+  const [attachment, setAttachment] = useState(null);
   const [templateMode, setTemplateMode] = useState(!windowOpen);
   const [selectedKey, setSelectedKey] = useState(null);
   // "/" quick replies: free text inside the 24-hour window only
@@ -39,6 +43,7 @@ function useWhatsAppReply({ windowOpen, conversationId, contactName = null }) {
   // switching either remounts it empty.
   useEffect(() => {
     setText("");
+    setAttachment(null);
     setSelectedKey(null);
   }, [conversationId]);
 
@@ -73,11 +78,36 @@ function useWhatsAppReply({ windowOpen, conversationId, contactName = null }) {
 
   const selectTemplate = (key) => setSelectedKey(key);
 
+  // Checked when picked, so a bad file is reported straight away.
+  const attachFile = (file) => {
+    const problem = attachmentError(file);
+    if (problem) {
+      alert.error(problem);
+      return;
+    }
+    setAttachment(file);
+  };
+
   const submitText = async () => {
     const body = text.trim();
-    if (!body || sending) return;
+    if ((!body && !attachment) || sending) return;
     try {
-      await sendReply(body);
+      if (attachment) {
+        const problem = attachmentError(attachment, body);
+        if (problem) {
+          alert.error(problem);
+          return;
+        }
+        await sendFile({
+          data: await readFileAsBase64(attachment),
+          mimeType: attachment.type,
+          filename: attachment.name,
+          caption: body || undefined,
+        });
+        setAttachment(null);
+      } else {
+        await sendReply(body);
+      }
       setText("");
     } catch (error) {
       alert.error(error.message || "Failed to send message");
@@ -113,6 +143,10 @@ function useWhatsAppReply({ windowOpen, conversationId, contactName = null }) {
     setText,
     onTextKeyDown,
     submitText,
+    attachment,
+    attachFile,
+    clearAttachment: () => setAttachment(null),
+    canSendText: !!text.trim() || !!attachment,
     quickReplies,
     templateMode,
     // Templates are always allowed; free text only inside the window.
