@@ -5,6 +5,7 @@ import { PlusOutlined, EditOutlined, InboxOutlined, DeleteOutlined } from '@ant-
 import syllabusGalleryService from '@services/SyllabusGalleryService'
 import courseService from '@services/Course'
 import s3Service from '@services/S3Service'
+import { prepareGalleryImage, GALLERY_UPLOAD_PATH, GALLERY_THUMB_UPLOAD_PATH } from '@utils/galleryImage'
 
 const { Dragger } = Upload
 
@@ -121,20 +122,22 @@ function SyllabusGalleryForm({ isCreate = true, item = null, onSuccess }) {
         return false // prevent ant design auto-upload
     }
 
-    const uploadFileToS3 = async (file, dataUrl) => {
-        const ext = file.name.lastIndexOf('.')
-        const baseName = ext !== -1 ? file.name.slice(0, ext) : file.name
+    // Compresses the image, then uploads the full-size copy and its thumbnail under the same file name.
+    const uploadFileToS3 = async (file) => {
+        const dot = file.name.lastIndexOf('.')
+        const baseName = dot !== -1 ? file.name.slice(0, dot) : file.name
         const slug = slugify(baseName)
         const ts = Date.now()
-        const fileName = `${slug}_${ts}${ext !== -1 ? file.name.slice(ext) : ''}`
+
+        const { full, thumb, ext } = await prepareGalleryImage(file)
+        const fileName = `${slug}_${ts}.${ext}`
+        const [fullData, thumbData] = await Promise.all([readFileAsDataUrl(full), readFileAsDataUrl(thumb)])
 
         const result = await s3Service.uploadFiles({
-            files: [{
-                fileName,
-                fileType: file.type,
-                data: dataUrl,
-                path: 'uploads/syllabus-gallery',
-            }]
+            files: [
+                { fileName, fileType: full.type, data: fullData, path: GALLERY_UPLOAD_PATH },
+                { fileName, fileType: thumb.type, data: thumbData, path: GALLERY_THUMB_UPLOAD_PATH },
+            ]
         })
 
         if (!result?.[0]) throw new Error('Upload failed for ' + file.name)
@@ -147,7 +150,7 @@ function SyllabusGalleryForm({ isCreate = true, item = null, onSuccess }) {
             // Upload all new pending files
             let uploadedUrls = []
             if (pendingFiles.length > 0) {
-                const uploadPromises = pendingFiles.map(pf => uploadFileToS3(pf.file, pf.dataUrl))
+                const uploadPromises = pendingFiles.map(pf => uploadFileToS3(pf.file))
                 uploadedUrls = await Promise.all(uploadPromises)
             }
 
