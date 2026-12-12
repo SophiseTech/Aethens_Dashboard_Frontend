@@ -40,8 +40,21 @@ import userStore from "@stores/UserStore";
 import ReopenEnquiryModal from "./ReopenEnquiryModal";
 import AddStudent from "@pages/Students/Component/AddStudent";
 import EnquiryWhatsAppHistoryModal from "@pages/WhatsAppInbox/components/EnquiryWhatsAppHistoryModal";
+import dayjs from "dayjs";
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+
+// Shown to the user who transferred the enquiry when a demo could not move to the new center
+const showDemoTransferResult = (transfer) => {
+  if (!transfer?.cancelled?.length) return;
+  const when = transfer.cancelled
+    .map((c) => dayjs(c.scheduledAt).format("DD MMM YYYY, hh:mm A"))
+    .join(", ");
+  Modal.warning({
+    title: "Demo cancelled on transfer",
+    content: `The demo on ${when} could not move because ${transfer.targetCenter} has no free seats in that session on that date. The enquiry is now at ${transfer.targetCenter}. Please rebook the demo there.`,
+  });
+};
 
 const EnquiryDetailsDrawer = ({ enquiry, visible, onClose, parentPage, fetchEnquiries }) => {
   const { user } = useStore(userStore);
@@ -104,12 +117,14 @@ const EnquiryDetailsDrawer = ({ enquiry, visible, onClose, parentPage, fetchEnqu
     } else if (movingToEnrolled) {
       // Save the other edits now; the stage changes once the student is enrolled
       delete updateData.stage;
-      await editEnquiry(enquiry._id, updateData);
+      const savedBeforeEnroll = await editEnquiry(enquiry._id, updateData);
+      showDemoTransferResult(savedBeforeEnroll?.demoTransfer);
       setIsEditModalVisible(false);
       openEnrollment();
       return;
     }
-    await editEnquiry(enquiry._id, updateData);
+    const saved = await editEnquiry(enquiry._id, updateData);
+    showDemoTransferResult(saved?.demoTransfer);
     // await getEnquiries(10, 1);
     await fetchEnquiries()
     setIsEditModalVisible(false);

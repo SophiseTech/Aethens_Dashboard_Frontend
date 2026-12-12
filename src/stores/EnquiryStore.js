@@ -217,6 +217,7 @@ const enquiryStore = create((set, get) => ({
       }
 
       handleSuccess("Enquiry updated successfully");
+      return response;
     } catch (error) {
       handleInternalError(error);
     } finally {
