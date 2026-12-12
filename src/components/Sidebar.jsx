@@ -786,6 +786,14 @@ const getMenuConfig = (role) => {
     ...staffSelfServiceItems,
   ];
 
+  // HR: payslips and faculty attendance across all centers, plus self-service.
+  const hrItems = [
+    { label: "Payslips", icon: <MoneyCollectOutlined />, key: "payslips", path: "/manager/payslips" },
+    { label: "Faculty Attendance", icon: <CheckSquareOutlined />, key: "faculty-attendance", path: "/admin/faculty-attendance" },
+    { label: "Manage Leaves", icon: <CalendarOutlined />, key: "manage-leaves", path: "/admin/manage-leaves" },
+    ...staffSelfServiceItems,
+  ];
+
   switch (role) {
     case ROLES.ADMIN:
       return [...commonItems, ...adminItems];
@@ -805,6 +813,8 @@ const getMenuConfig = (role) => {
       return purchaseManagerItems;
     case ROLES.SALES_EXECUTIVE:
       return salesExecutiveItems;
+    case ROLES.HR:
+      return [...commonItems, ...hrItems];
     default:
       return commonItems;
   }

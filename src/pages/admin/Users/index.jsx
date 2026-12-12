@@ -198,6 +198,7 @@ function AdminUsers() {
             { value: ROLES.MEDIA_MANAGER, label: "Media Manager" },
             { value: ROLES.PURCHASE_MANAGER, label: "Purchase Manager" },
             { value: ROLES.SALES_EXECUTIVE, label: "Sales Executive" },
+            { value: ROLES.HR, label: "HR" },
           ]}
         />
         <Select

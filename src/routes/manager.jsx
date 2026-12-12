@@ -20,8 +20,6 @@ const BillDetails = lazy(() => import("@pages/Bills/Components/BillDetails"));
 const Inventory = lazy(() => import("@pages/Inventory"));
 const InventoryItems = lazy(() => import("@pages/InventoryItems"));
 const Audits = lazy(() => import("@pages/Audits"));
-const PayslipDetails = lazy(() => import("@pages/Payslips/components/PayslipDetails"));
-const ManagerPayslips = lazy(() => import("@pages/Payslips/Manager"));
 const ManagerFacultyDevelopmentProgram = lazy(() => import("@pages/FacultyDevelopmentProgram/Manager"));
 const ManagerMaterials = lazy(() => import("@pages/ManagerMaterials"));
 const FacultyAttendance = lazy(() => import("@pages/Attendance/FacultyAttendance"))
@@ -158,18 +156,6 @@ export const managerRoutes = [
             path: "/manager/faculty-development-program",
             element: <LazyLoader element={<ManagerFacultyDevelopmentProgram />} />,
             title: "Materials"
-          },
-          {
-            path: "/manager/payslips",
-            element: <LazyLoader element={<ManagerPayslips />} />,
-            title: "Payslips",
-            children: [
-              {
-                path: ":id",
-                element: <LazyLoader element={<PayslipDetails />} />,
-                title: "Payslips"
-              },
-            ]
           },
           {
             path: "/manager/bills",
