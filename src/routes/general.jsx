@@ -29,6 +29,8 @@ const StudentAnnouncement = lazy(() => import("@pages/Announcement/StudentAnnoun
 const PhaseDetails = lazy(() => import("@pages/FinalProject/PhaseDetails"));
 const PhaseListPage = lazy(() => import("@pages/FinalProject/PhaseList"));
 const AdminFacultyAttendance = lazy(() => import("@pages/AdminAttendance/AdminFacultyAttendance"));
+const ManagerPayslips = lazy(() => import("@pages/Payslips/Manager"));
+const PayslipDetails = lazy(() => import("@pages/Payslips/components/PayslipDetails"));
 const AdminLeaves = lazy(() => import("@pages/AdminLeaves/AdminLeaves"));
 const EditNewsletter = lazy(() => import("@pages/admin/Newsletters/EditNewsletter"));
 const EditShopItem = lazy(() => import("@pages/admin/ShopItems/EditShopItem"));
@@ -100,7 +102,7 @@ export const generalRoutes = [
     title: "Terms and Conditions | School Of Athens",
   },
   {
-    element: <Protected roles={[ROLES.STUDENT, ROLES.MANAGER, ROLES.FACULTY, ROLES.ADMIN, ROLES.OPERATIONS_MANAGER, ROLES.ACADEMIC_MANAGER, ROLES.MEDIA_MANAGER, ROLES.PURCHASE_MANAGER, ROLES.SALES_EXECUTIVE]} />,
+    element: <Protected roles={[ROLES.STUDENT, ROLES.MANAGER, ROLES.FACULTY, ROLES.ADMIN, ROLES.OPERATIONS_MANAGER, ROLES.ACADEMIC_MANAGER, ROLES.MEDIA_MANAGER, ROLES.PURCHASE_MANAGER, ROLES.SALES_EXECUTIVE, ROLES.HR]} />,
     children: [
       {
         element: <SidebarLayout />,
@@ -348,7 +350,29 @@ export const generalRoutes = [
     ],
   },
   {
-    element: <Protected roles={[ROLES.ADMIN, ROLES.OPERATIONS_MANAGER]} />,
+    element: <Protected roles={[ROLES.ADMIN, ROLES.MANAGER, ROLES.OPERATIONS_MANAGER, ROLES.ACADEMIC_MANAGER, ROLES.HR]} />,
+    children: [
+      {
+        element: <SidebarLayout />,
+        children: [
+          {
+            path: "/manager/payslips",
+            element: <LazyLoader element={<ManagerPayslips />} />,
+            title: "Payslips",
+            children: [
+              {
+                path: ":id",
+                element: <LazyLoader element={<PayslipDetails />} />,
+                title: "Payslips"
+              },
+            ]
+          },
+        ],
+      },
+    ],
+  },
+  {
+    element: <Protected roles={[ROLES.ADMIN, ROLES.OPERATIONS_MANAGER, ROLES.HR]} />,
 
     children: [
       {

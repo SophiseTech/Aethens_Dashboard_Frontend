@@ -7,7 +7,8 @@ export const ROLES = {
   ACADEMIC_MANAGER: "academic_manager",
   MEDIA_MANAGER: "media_manager",
   PURCHASE_MANAGER: "purchase_manager",
-  SALES_EXECUTIVE: "sales_executive"
+  SALES_EXECUTIVE: "sales_executive",
+  HR: "hr"
 }
 
 // Every non-student role. Derived from ROLES so any future role is
@@ -332,7 +333,8 @@ export const GLOBAL_USER_ROLES = [
   ROLES.ACADEMIC_MANAGER,
   ROLES.MEDIA_MANAGER,
   ROLES.PURCHASE_MANAGER,
-  ROLES.SALES_EXECUTIVE
+  ROLES.SALES_EXECUTIVE,
+  ROLES.HR
 ]
 
 // Roles that can view weekly batch capacity (matches the server check)

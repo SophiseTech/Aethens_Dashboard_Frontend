@@ -9,9 +9,9 @@ const permissions = {
     edit: [ROLES.MANAGER, ROLES.ADMIN, ROLES.OPERATIONS_MANAGER]
   },
   payslips: {
-    mark_paid: [ROLES.MANAGER],
-    approve: [ROLES.MANAGER],
-    delete: [ROLES.MANAGER]
+    mark_paid: [ROLES.MANAGER, ROLES.HR],
+    approve: [ROLES.MANAGER, ROLES.HR],
+    delete: [ROLES.MANAGER, ROLES.HR]
   },
   activities: {
     delete: [ROLES.ADMIN],

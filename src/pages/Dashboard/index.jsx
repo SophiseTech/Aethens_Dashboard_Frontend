@@ -25,7 +25,7 @@ function Dashboard() {
   // Personal calendar for every staff role except admin (and roles redirected away below).
   // Faculty get it on their own dashboard (Faculty.jsx), so it isn't shown twice.
   const showMyCalendar = SELF_ATTENDANCE_ROLES.includes(user.role)
-    && ![ROLES.MEDIA_MANAGER, ROLES.PURCHASE_MANAGER, ROLES.SALES_EXECUTIVE, ROLES.FACULTY].includes(user.role);
+    && ![ROLES.MEDIA_MANAGER, ROLES.PURCHASE_MANAGER, ROLES.SALES_EXECUTIVE, ROLES.FACULTY, ROLES.HR].includes(user.role);
 
   const renderDashboard = () => {
     switch (user.role) {
@@ -47,6 +47,8 @@ function Dashboard() {
         return <Navigate to="/purchase-manager/inventory" replace />;
       case ROLES.SALES_EXECUTIVE:
         return <Navigate to="/manager/enquiries" replace />;
+      case ROLES.HR:
+        return <Navigate to="/admin/faculty-attendance" replace />;
       default:
         return <p>404</p>;
     }
