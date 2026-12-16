@@ -21,6 +21,7 @@ const Inventory = lazy(() => import("@pages/Inventory"));
 const InventoryItems = lazy(() => import("@pages/InventoryItems"));
 const Audits = lazy(() => import("@pages/Audits"));
 const ManagerFacultyDevelopmentProgram = lazy(() => import("@pages/FacultyDevelopmentProgram/Manager"));
+const ManagerFacultyTraining = lazy(() => import("@pages/FacultyTraining/Manager"));
 const ManagerMaterials = lazy(() => import("@pages/ManagerMaterials"));
 const FacultyAttendance = lazy(() => import("@pages/Attendance/FacultyAttendance"))
 const DiplomaAttendance = lazy(() => import("@pages/Attendance/DiplomaAttendance"))
@@ -156,6 +157,11 @@ export const managerRoutes = [
             path: "/manager/faculty-development-program",
             element: <LazyLoader element={<ManagerFacultyDevelopmentProgram />} />,
             title: "Materials"
+          },
+          {
+            path: "/manager/ftp",
+            element: <LazyLoader element={<ManagerFacultyTraining />} />,
+            title: "Faculty Training"
           },
           {
             path: "/manager/bills",

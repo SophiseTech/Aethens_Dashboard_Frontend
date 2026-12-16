@@ -197,6 +197,11 @@ const getMenuConfig = (role) => {
           key: "fdp",
           path: "/manager/faculty-development-program",
         },
+        {
+          label: "Faculty Training",
+          key: "ftp",
+          path: "/manager/ftp",
+        },
       ],
     },
 
@@ -489,6 +494,12 @@ const getMenuConfig = (role) => {
       path: "/manager/faculty-development-program",
     },
     {
+      label: "Faculty Training",
+      icon: <FundProjectionScreenOutlined />,
+      key: "ftp",
+      path: "/manager/ftp",
+    },
+    {
       label: "Announcements",
       icon: <ClockCircleOutlined />,
       key: "announcements",
@@ -539,6 +550,12 @@ const getMenuConfig = (role) => {
       icon: <FundProjectionScreenOutlined />,
       key: "fdp",
       path: "/faculty/faculty-development-program",
+    },
+    {
+      label: "My Training",
+      icon: <FundProjectionScreenOutlined />,
+      key: "ftp",
+      path: "/faculty/ftp",
     },
     ...staffSelfServiceItems,
 

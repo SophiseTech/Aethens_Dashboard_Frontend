@@ -13,6 +13,7 @@ const FacultyAcitivities = lazy(() => import("@pages/Activities/FacultyAcitiviti
 const Activities = lazy(() => import("@pages/Activities"))
 const ManagerMaterials = lazy(() => import("@pages/ManagerMaterials"))
 const FacultyDevelopmentProgram = lazy(() => import("@pages/FacultyDevelopmentProgram/Faculty"))
+const FacultyTraining = lazy(() => import("@pages/FacultyTraining/Faculty"))
 const FacultyAttendance = lazy(() => import("@pages/Attendance/FacultyAttendance"))
 const DiplomaAttendance = lazy(() => import("@pages/Attendance/DiplomaAttendance"))
 const ManagerCourseHistory = lazy(() => import("@pages/CourseHistory/ManagerCourseHistory"))
@@ -66,6 +67,11 @@ export const facultyRoutes = [
             path: "/faculty/faculty-development-program",
             element: <LazyLoader element={<FacultyDevelopmentProgram />} />,
             title: "Courses"
+          },
+          {
+            path: "/faculty/ftp",
+            element: <LazyLoader element={<FacultyTraining />} />,
+            title: "My Training"
           },
           {
             path: "/faculty/activities/student/:id",
