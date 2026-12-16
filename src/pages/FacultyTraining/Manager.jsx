@@ -15,8 +15,9 @@ function ManagerFacultyTraining() {
   const { user } = useStore(userStore)
   const { selectedCenter } = useStore(centersStore)
   const isAdmin = user.role === 'admin'
-  // Admin can pick a centre; "all" and no selection mean every centre.
-  const centerId = isAdmin
+  const canPickCentre = isAdmin || user.role === 'academic_manager'
+  // Admin and academic manager can pick a centre; "all" and no selection mean every centre.
+  const centerId = canPickCentre
     ? (selectedCenter && selectedCenter !== 'all' ? selectedCenter : undefined)
     : user.center_id
 

@@ -38,6 +38,7 @@ export const LOG_EVENT_LABELS = {
   task_submitted: "Task submitted",
   task_resubmitted: "Task resubmitted",
   review_notified: "Reviewers notified",
+  review_approved: "Sign-off recorded",
   task_approved: "Task approved",
   task_rejected: "Task rejected",
   task_skipped: "Task skipped",

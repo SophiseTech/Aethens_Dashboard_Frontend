@@ -2,7 +2,8 @@ import CustomForm from '@components/form/CustomForm'
 import CustomSelect from '@components/form/CustomSelect'
 import CustomSubmit from '@components/form/CustomSubmit'
 import CustomTextArea from '@components/form/CustomTextArea'
-import { Form, Modal } from 'antd'
+import { REVIEWER_ROLE_LABELS } from './ftpStatus'
+import { Form, Modal, Tag } from 'antd'
 import React, { useState } from 'react'
 
 const DECISIONS = [
@@ -39,6 +40,16 @@ function ReviewTaskModal({ task, open, onClose, onReview }) {
       footer={null}
       destroyOnClose
     >
+      {task?.reviewerRoles?.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-1 text-sm">
+          <span className="mr-1">Sign-off:</span>
+          {task.reviewerRoles.map((role) => (
+            <Tag key={role} color={task.signedReviewRoles?.includes(role) ? 'green' : 'default'}>
+              {REVIEWER_ROLE_LABELS[role] || role}{task.signedReviewRoles?.includes(role) ? ' ✓' : ''}
+            </Tag>
+          ))}
+        </div>
+      )}
       {last && (
         <div className="mb-3 text-sm">
           <div><strong>Faculty:</strong> {task.faculty_id?.username || '-'}</div>

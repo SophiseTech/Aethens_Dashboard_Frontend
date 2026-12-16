@@ -25,7 +25,11 @@ function TaskTable({ tasks, loading, showFaculty = false, renderActions, showRev
       width: 160,
       render: (_, t) => (
         <Space size={4} wrap>
-          <Tag color={TASK_STATUS[t.status]?.color}>{TASK_STATUS[t.status]?.label || t.status}</Tag>
+          <Tag color={TASK_STATUS[t.status]?.color}>
+            {t.status === 'submitted'
+              ? `In review ${t.signedReviewRoles?.length || 0}/${t.reviewerRoles?.length || 0}`
+              : (TASK_STATUS[t.status]?.label || t.status)}
+          </Tag>
           {t.isOverdue && <Tag color="red">Overdue</Tag>}
           {t.isReviewOverdue && <Tag color="red">Review late</Tag>}
           {t.reworkCount > 0 && <Tag>Rework x{t.reworkCount}</Tag>}

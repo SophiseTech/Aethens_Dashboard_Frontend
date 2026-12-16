@@ -25,6 +25,10 @@ function FtpTaskCard({ task, onSubmit }) {
         </Tag>
       </div>
 
+      {task.mentorLabel && (
+        <div className="text-xs text-gray-600">Mentored by: {task.mentorLabel}</div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
         <span>Due {dayjs(task.dueDate).format('DD MMM YYYY')}</span>
         {task.isOverdue && <Tag color="red" className="m-0">Overdue</Tag>}
