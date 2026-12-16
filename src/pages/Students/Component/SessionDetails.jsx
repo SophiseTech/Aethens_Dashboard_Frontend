@@ -1,4 +1,4 @@
-import { Button, Modal, Table, DatePicker, Space, Typography, Card, Flex, Tag, message, Empty, Popconfirm, Descriptions, Select } from 'antd';
+import { Button, Modal, Table, DatePicker, Space, Typography, Card, Flex, Tag, message, Empty, Popconfirm, Descriptions, Select, Radio } from 'antd';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import studentStore from '@stores/StudentStore';
 import { useEffect, useState } from 'react';
@@ -26,6 +26,8 @@ function ViewStudentSessions({ student, isModalOpen, setIsModalOpen, isDiploma =
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [loadingSessions, setLoadingSessions] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [syncScope, setSyncScope] = useState('upcoming');
   const [deallocating, setDeallocating] = useState(false);
   const [assignmentModalOpen, setAssignmentModalOpen] = useState(false);
   const { handleCancel: handleRescheduleCancel, isModalOpen: isRescheduleModalOpen, showModal } = useModal()
@@ -167,9 +169,12 @@ function ViewStudentSessions({ student, isModalOpen, setIsModalOpen, isDiploma =
   const handleSyncSlots = async () => {
     try {
       setSyncing(true);
-      await slotService.syncSlots(student._id);
-      message.success('Slots synced successfully');
-      // Optionally refresh slots or sessions here
+      const result = await slotService.syncSlots(student._id, syncScope);
+      const rejected = result?.rejectedRequestCount
+        ? ` ${result.rejectedRequestCount} reschedule request(s) rejected.`
+        : '';
+      message.success(`Removed ${result?.deletedCount ?? 0} slot(s).${rejected}`);
+      setSyncModalOpen(false);
       await fetchSlots();
     } catch (error) {
       message.error('Failed to sync slots');
@@ -583,7 +588,7 @@ function ViewStudentSessions({ student, isModalOpen, setIsModalOpen, isDiploma =
             )}
             {permissions.sessions.edit.includes(user?.role) && (
               <Button
-                onClick={handleSyncSlots}
+                onClick={() => setSyncModalOpen(true)}
                 loading={syncing}
                 disabled={syncing || loadingSessions}
               >
@@ -612,6 +617,24 @@ function ViewStudentSessions({ student, isModalOpen, setIsModalOpen, isDiploma =
           scroll={{ x: true }}
           bordered
         />
+        <Modal
+          title="Sync Slots"
+          open={syncModalOpen}
+          onOk={handleSyncSlots}
+          onCancel={() => setSyncModalOpen(false)}
+          okText="Remove slots"
+          okButtonProps={{ danger: true }}
+          confirmLoading={syncing}
+          destroyOnClose
+        >
+          <Typography.Paragraph>Choose which slots to remove from this student's schedule. Attended slots are always kept.</Typography.Paragraph>
+          <Radio.Group value={syncScope} onChange={(e) => setSyncScope(e.target.value)}>
+            <Space direction="vertical">
+              <Radio value="upcoming">Upcoming slots only (from now onwards)</Radio>
+              <Radio value="all_non_attended">All non-attended slots, including past absent and unmarked slots</Radio>
+            </Space>
+          </Radio.Group>
+        </Modal>
         <Modal
           title="Reassign Faculty"
           open={assignmentModalOpen}

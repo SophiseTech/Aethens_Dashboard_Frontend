@@ -3,6 +3,11 @@ import dayjs from 'dayjs';
 import useModal from '@hooks/useModal';
 import SessionStore from '@stores/SessionStore';
 
+const SYNC_SCOPE_LABELS = {
+  upcoming: 'Sync: upcoming',
+  all_non_attended: 'Sync: all non-attended',
+};
+
 // Row-level "History" button + dialog for a student's session allocation/
 // deallocation events (recorded on their BookedSessions enrollment). Fetches
 // only when opened, so nothing loads until the manager actually asks for it.
@@ -32,7 +37,7 @@ function AllocationHistoryModal({ studentId }) {
       title: 'Type',
       dataIndex: 'slotType',
       key: 'slotType',
-      render: (type) => type || '-',
+      render: (type, record) => type || SYNC_SCOPE_LABELS[record.scope] || '-',
     },
     {
       title: 'Count',

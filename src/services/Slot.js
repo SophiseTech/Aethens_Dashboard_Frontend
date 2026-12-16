@@ -112,9 +112,9 @@ class SlotService {
     }
   }
 
-  async syncSlots(student_id) {
+  async syncSlots(student_id, scope) {
     try {
-      const response = await post(`/slots/syncSlots`, { student_id })
+      const response = await post(`/slots/syncSlots`, { student_id, scope })
       if (!response) throw new Error("An error occured. Please try again")
       return response.data
     } catch (error) {
