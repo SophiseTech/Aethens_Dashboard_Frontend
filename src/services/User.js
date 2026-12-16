@@ -2,12 +2,17 @@ import handleError from "@utils/handleError"
 import { get, post, put } from "@utils/Requests"
 
 class UserService {
-  async getByRoleByCenter(role, centerId, lastRefKey = 0, limit = 10, status = null, courseIds = null, fromBranch = null, toBranch = null, excludeDiploma = false) {
+  async getByRoleByCenter(role, centerId, lastRefKey = 0, limit = 10, status = null, courseIds = null, fromBranch = null, toBranch = null, excludeDiploma = false, picker = false) {
     try {
       if (!role || !centerId) throw new Error("Bad Data")
       const payload = {
         role: role,
         centerId: centerId === null ? 'all' : centerId
+      }
+
+      // Staff dropdown: active only, minus the viewer's exclusions (enforced by the server)
+      if (picker) {
+        payload.picker = true;
       }
 
       // Add status filter if provided
@@ -136,6 +141,7 @@ class UserService {
       const response = await post(`/user/getManagers`, {
         centerId: filters.center_id || "all",
         includeSalesExecutives: filters.includeSalesExecutives === true,
+        picker: filters.picker === true,
       })
       if (!response || !response.data) throw new Error("An error occurred. Please try again")
       return response.data

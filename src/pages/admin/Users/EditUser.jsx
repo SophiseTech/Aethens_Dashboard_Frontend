@@ -12,7 +12,7 @@ import usersV2Service from "@services/UsersV2";
 import centersService from "@services/Centers";
 import { calculateAge } from "@utils/helper";
 import dayjs from "dayjs";
-import { GLOBAL_USER_ROLES, ROLES, SELF_ATTENDANCE_ROLES } from "@utils/constants";
+import { GLOBAL_USER_ROLES, ROLES, SELF_ATTENDANCE_ROLES, STAFF_ROLES } from "@utils/constants";
 
 const { Text } = Typography;
 
@@ -23,6 +23,7 @@ function EditUser() {
     const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [centers, setCenters] = useState([]);
+    const [staffOptions, setStaffOptions] = useState([]);
     const isEditing = id && id !== "new";
 
     const dobValue = Form.useWatch("DOB", form);
@@ -34,6 +35,14 @@ function EditUser() {
         centersService.getCenters({ query: { is_central_store: { $in: [true, false] } } }, 0, 200).then((res) => {
             setCenters(res?.centers ?? []);
         });
+    }, []);
+
+    // Active staff the exclusion list can pick from (all centers; the user themself is removed below)
+    useEffect(() => {
+        usersV2Service
+            .getAll({ role: STAFF_ROLES.join(","), status: "active", limit: 1000 })
+            .then((res) => setStaffOptions(res?.data ?? []))
+            .catch(() => setStaffOptions([]));
     }, []);
 
     // Fetch user data if editing
@@ -58,6 +67,7 @@ function EditUser() {
                         profile_img: user.profile_img || "https://app.schoolofathens.art/images/default.jpg",
                         idCardNumber: user.idCardNumber,
                         fingerPrintId: user.fingerPrintId ?? "",
+                        hiddenStaffIds: (user.hiddenStaffIds ?? []).map(String),
                     });
                 })
                 .catch(() => {
@@ -214,6 +224,23 @@ function EditUser() {
                             </Col>
                         )}
                     </Row>
+
+                    {STAFF_ROLES.includes(roleValue) && (
+                        <Row gutter={16}>
+                            <Col xs={24}>
+                                <CustomSelect
+                                    name="hiddenStaffIds"
+                                    label="Hide these staff from this user's dropdowns"
+                                    placeholder="Select staff to hide"
+                                    mode="multiple"
+                                    required={false}
+                                    options={staffOptions
+                                        .filter((s) => s._id !== id)
+                                        .map((s) => ({ value: s._id, label: `${s.username} (${s.role.replace("_", " ")})` }))}
+                                />
+                            </Col>
+                        </Row>
+                    )}
 
                     {SELF_ATTENDANCE_ROLES.includes(roleValue) && (
                         <Row gutter={16}>

@@ -27,7 +27,8 @@ const facultyStore = create((set, get) => ({
       } else {
         centerId = user.center_id;
       }
-      const { users, total } = await userService.getByRoleByCenter(ROLES.FACULTY, centerId, 0, limit)
+      // picker: active faculty only, minus the viewer's exclusions
+      const { users, total } = await userService.getByRoleByCenter(ROLES.FACULTY, centerId, 0, limit, null, null, null, null, false, true)
       if (users) {
         set({ faculties: users, lastRefKey: users.length, total: total })
       }
@@ -54,6 +55,7 @@ const facultyStore = create((set, get) => ({
         role: STAFF_ROLES.join(","),
         center_id: centerId || "all",
         limit,
+        picker: true,
       })
       const staffUsers = result?.data || []
       set({ staff: staffUsers, staffTotal: result?.pagination?.total ?? staffUsers.length })

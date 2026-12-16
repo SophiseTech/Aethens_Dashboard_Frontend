@@ -63,7 +63,7 @@ export default function TaskForm() {
         setLoadingManagers(true);
         try {
             const centerId = user.role === "admin" ? selectedCenter : user.center_id;
-            const response = await userService.getUsers({ role: "manager", center_id: centerId, includeSalesExecutives: true });
+            const response = await userService.getUsers({ role: "manager", center_id: centerId, includeSalesExecutives: true, picker: true });
             setManagers(response || []);
         } catch (error) {
             console.error("Error fetching managers:", error);
