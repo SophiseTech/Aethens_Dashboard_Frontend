@@ -48,6 +48,8 @@ const DiplomaPreRegistrationManager = lazy(() => import("@pages/DiplomaPreRegist
 const Reports = lazy(() => import("@pages/Reports"))
 const FinancialReports = lazy(() => import("@pages/Reports/Financial"))
 const StudentReports = lazy(() => import("@pages/Reports/Students"))
+const StaffItemReports = lazy(() => import("@pages/Reports/StaffItems"))
+const StaffDirectory = lazy(() => import("@pages/admin/Users"))
 const PaymentReconciliation = lazy(() => import("@pages/PaymentReconciliation"))
 const PaymentStatementDetails = lazy(() => import("@pages/PaymentReconciliation/StatementDetails"))
 
@@ -315,6 +317,11 @@ export const managerRoutes = [
         element: <SidebarLayout />,
         children: [
           {
+            path: "/manager/staff",
+            element: <LazyLoader element={<StaffDirectory />} />,
+            title: "Staff"
+          },
+          {
             path: "/manager/reports",
             element: <LazyLoader element={<Reports />} />,
             title: "Reports"
@@ -328,6 +335,11 @@ export const managerRoutes = [
             path: "/manager/reports/students",
             element: <LazyLoader element={<StudentReports />} />,
             title: "Student Reports"
+          },
+          {
+            path: "/manager/reports/staff-items",
+            element: <LazyLoader element={<StaffItemReports />} />,
+            title: "Staff Item Reports"
           },
         ]
       }

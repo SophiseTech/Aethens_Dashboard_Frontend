@@ -15,6 +15,16 @@ function useReports() {
     setDeactivatedDateRange,
     getDeactivatedStudentsReport,
     downloadDeactivatedStudentsReport,
+    outstandingItems,
+    outstandingItemsTotal,
+    outstandingItemsLoading,
+    outstandingItemsDownloading,
+    outstandingItemTypes,
+    loadOutstandingItemTypes,
+    outstandingItemsFilters,
+    setOutstandingItemsFilters,
+    getOutstandingItemsReport,
+    downloadOutstandingItemsReport,
   } = useStore(reportStore);
 
   return {
@@ -30,6 +40,16 @@ function useReports() {
     setDeactivatedDateRange,
     getDeactivatedStudentsReport,
     downloadDeactivatedStudentsReport,
+    outstandingItems,
+    outstandingItemsTotal,
+    outstandingItemsLoading,
+    outstandingItemsDownloading,
+    outstandingItemTypes,
+    loadOutstandingItemTypes,
+    outstandingItemsFilters,
+    setOutstandingItemsFilters,
+    getOutstandingItemsReport,
+    downloadOutstandingItemsReport,
   };
 }
 

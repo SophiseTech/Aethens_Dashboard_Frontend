@@ -40,6 +40,32 @@ class ReportService {
       handleError(error)
     }
   }
+
+  async getOutstandingItemsReport({ centerId, role, itemTypeId, staffSearch, issuedBefore }) {
+    try {
+      const response = await post('/v2/reports/staff-items/outstanding', {
+        filters: { query: { center_id: centerId, role, itemTypeId, staffSearch, issuedBefore } }
+      })
+      if (!response || !response.data) throw new Error("An error occured. Please try again")
+
+      return response.data
+    } catch (error) {
+      handleError(error)
+    }
+  }
+
+  async downloadOutstandingItemsReport({ centerId, role, itemTypeId, staffSearch, issuedBefore }) {
+    try {
+      const response = await post('/v2/reports/staff-items/outstanding/download', {
+        filters: { query: { center_id: centerId, role, itemTypeId, staffSearch, issuedBefore } }
+      }, { responseType: 'blob' })
+      if (!response) throw new Error("An error occured. Please try again")
+
+      return response
+    } catch (error) {
+      handleError(error)
+    }
+  }
 }
 
 const reportService = new ReportService()

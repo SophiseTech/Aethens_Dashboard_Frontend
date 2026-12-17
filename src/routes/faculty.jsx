@@ -20,6 +20,7 @@ const ManagerCourseHistory = lazy(() => import("@pages/CourseHistory/ManagerCour
 const Slots = lazy(() => import("@pages/Slots/ManagerSlots"))
 const MyAttendance = lazy(() => import("@pages/FacultyAttendance/MyAttendance"))
 const MyLeaves = lazy(() => import("@pages/FacultyLeaves/MyLeaves"))
+const MyItems = lazy(() => import("@pages/StaffItems/MyItems"))
 const AddSessionStatus = lazy(() => import("@pages/Students/AddSessionStatus"))
 const SyllabusGallery = lazy(() => import("@pages/SyllabusGallery"))
 const StudentSyllabus = lazy(() => import("@pages/Syllabus/StudentSyllabus"))
@@ -174,6 +175,11 @@ export const facultyRoutes = [
             path: "/faculty/my-leaves",
             element: <LazyLoader element={<MyLeaves />} />,
             title: "My Leaves"
+          },
+          {
+            path: "/faculty/my-items",
+            element: <LazyLoader element={<MyItems />} />,
+            title: "My Items"
           },
         ]
       }

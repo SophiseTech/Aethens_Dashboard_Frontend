@@ -1,5 +1,5 @@
 import { Card } from 'antd';
-import { DollarOutlined, TeamOutlined } from '@ant-design/icons';
+import { DollarOutlined, TeamOutlined, ToolOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import Title from '@components/layouts/Title';
 
@@ -17,6 +17,13 @@ const REPORT_CATEGORIES = [
     description: 'View students deactivated within a selected date range.',
     icon: <TeamOutlined className="text-2xl" />,
     path: '/manager/reports/students',
+  },
+  {
+    key: 'staff-items',
+    label: 'Staff Items',
+    description: 'Devices and belongings issued to staff that are not yet returned.',
+    icon: <ToolOutlined className="text-2xl" />,
+    path: '/manager/reports/staff-items',
   },
 ];
 

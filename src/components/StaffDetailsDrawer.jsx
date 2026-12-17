@@ -33,6 +33,7 @@ import { useStore } from "zustand";
 import userStore from "@stores/UserStore";
 import facultyAssignmentStore from "@stores/FacultyAssignmentStore";
 import { ROLES } from "@utils/constants";
+import StaffItemsPanel from "@components/StaffItemsPanel";
 
 
 const { Title, Text } = Typography;
@@ -48,7 +49,7 @@ const StaffDetailsDrawer = ({
             placement="right"
             onClose={onClose}
             open={visible}
-            width={400}
+            width={960}
             closable={true}
             styles={{
                 header: {
@@ -60,6 +61,11 @@ const StaffDetailsDrawer = ({
                 }
             }}
         >
+            <Row gutter={24}>
+                <Col xs={24} md={12}>
+                    {user?._id && <StaffItemsPanel staffId={user._id} />}
+                </Col>
+                <Col xs={24} md={12}>
             <Card
                 bordered={false}
                 style={{ boxShadow: "none", background: "transparent" }}
@@ -177,6 +183,8 @@ const StaffDetailsDrawer = ({
 
             {/* Action Buttons */}
             <StaffDrawerActionButtons user={user} />
+                </Col>
+            </Row>
         </Drawer>
     );
 };

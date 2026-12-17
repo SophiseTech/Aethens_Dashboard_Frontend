@@ -26,6 +26,8 @@ import {
   WhatsAppOutlined,
   ThunderboltOutlined,
   LinkOutlined,
+  TeamOutlined,
+  ToolOutlined,
 } from "@ant-design/icons";
 
 import Target from "@/assets/Target";
@@ -53,6 +55,12 @@ const getMenuConfig = (role) => {
       icon: <CalendarOutlined />,
       key: "my-leaves",
       path: "/faculty/my-leaves",
+    },
+    {
+      label: "My Items",
+      icon: <ToolOutlined />,
+      key: "my-items",
+      path: "/faculty/my-items",
     },
   ];
 
@@ -110,6 +118,7 @@ const getMenuConfig = (role) => {
       children: [
         { label: "Financial", key: "reports-financial", path: "/manager/reports/financial" },
         { label: "Students", key: "reports-students", path: "/manager/reports/students" },
+        { label: "Staff Items", key: "reports-staff-items", path: "/manager/reports/staff-items" },
       ],
     },
     {
@@ -300,6 +309,12 @@ const getMenuConfig = (role) => {
       path: "/manager/students",
     },
     {
+      label: "Staff",
+      icon: <TeamOutlined />,
+      key: "staff",
+      path: "/manager/staff",
+    },
+    {
       label: "Tasks",
       icon: <CheckSquareOutlined />,
       key: "tasks",
@@ -344,6 +359,7 @@ const getMenuConfig = (role) => {
       children: [
         { label: "Financial", key: "reports-financial", path: "/manager/reports/financial" },
         { label: "Students", key: "reports-students", path: "/manager/reports/students" },
+        { label: "Staff Items", key: "reports-staff-items", path: "/manager/reports/staff-items" },
       ],
     },
     {
@@ -699,6 +715,12 @@ const getMenuConfig = (role) => {
       icon: <FileTextOutlined />,
       key: "reports-students",
       path: "/manager/reports/students",
+    },
+    {
+      label: "Staff Item Reports",
+      icon: <FileTextOutlined />,
+      key: "reports-staff-items",
+      path: "/manager/reports/staff-items",
     },
     {
       label: "Payslips",

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import userStore from "@stores/UserStore";
 import centersStore from "@stores/CentersStore";
 import reportService from "@services/Report";
+import staffItemService from "@services/StaffItem";
 import { isGlobalUser } from "@utils/helper";
 import handleError from "@utils/handleError";
 import dayjs from "dayjs";
@@ -126,6 +127,89 @@ const reportStore = create((set, get) => ({
       set({ loading: false });
     }
   },
+  outstandingItems: [],
+  outstandingItemsTotal: 0,
+  outstandingItemsLoading: false,
+  outstandingItemsDownloading: false,
+  outstandingItemTypes: [],
+  outstandingItemsFilters: { role: undefined, itemTypeId: undefined, staffSearch: '', issuedBefore: null },
+
+  loadOutstandingItemTypes: async () => {
+    const types = await staffItemService.listTypes();
+    set({ outstandingItemTypes: types || [] });
+  },
+
+  setOutstandingItemsFilters: (patch) => {
+    set({ outstandingItemsFilters: { ...get().outstandingItemsFilters, ...patch } });
+  },
+
+  getOutstandingItemsReport: async () => {
+    try {
+      set({ outstandingItemsLoading: true, error: null });
+      const { user } = userStore.getState();
+      let center_id;
+      if (isGlobalUser(user)) {
+        center_id = centersStore.getState().selectedCenter;
+      }
+      const f = get().outstandingItemsFilters;
+
+      const result = await reportService.getOutstandingItemsReport({
+        centerId: center_id,
+        role: f.role,
+        itemTypeId: f.itemTypeId,
+        staffSearch: f.staffSearch,
+        issuedBefore: f.issuedBefore ? dayjs(f.issuedBefore).format('YYYY-MM-DD') : undefined,
+      });
+
+      set({
+        outstandingItems: result?.items || [],
+        outstandingItemsTotal: result?.total || 0,
+      });
+    } catch (error) {
+      handleError(error);
+      set({ error: error.message });
+    } finally {
+      set({ outstandingItemsLoading: false });
+    }
+  },
+
+  downloadOutstandingItemsReport: async () => {
+    try {
+      set({ outstandingItemsDownloading: true, error: null });
+      const { user } = userStore.getState();
+      let center_id;
+      if (isGlobalUser(user)) {
+        center_id = centersStore.getState().selectedCenter;
+      }
+      const f = get().outstandingItemsFilters;
+
+      const blob = await reportService.downloadOutstandingItemsReport({
+        centerId: center_id,
+        role: f.role,
+        itemTypeId: f.itemTypeId,
+        staffSearch: f.staffSearch,
+        issuedBefore: f.issuedBefore ? dayjs(f.issuedBefore).format('YYYY-MM-DD') : undefined,
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const filename = `Outstanding-Staff-Items-${dayjs().format('DD-MMM-YYYY')}.xlsx`;
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      handleError(error);
+      set({ error: error.message });
+    } finally {
+      set({ outstandingItemsDownloading: false });
+    }
+  },
+
 }));
 
 export default reportStore;
