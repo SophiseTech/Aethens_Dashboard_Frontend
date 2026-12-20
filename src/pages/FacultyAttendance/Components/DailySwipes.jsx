@@ -25,6 +25,8 @@ function DailySwipes({ date, swipes = [], summary = {}, extra }) {
                 return "warning";
             case "LEAVE":
                 return "blue";
+            case "OFF":
+                return "default";
             case "ABSENT":
             default:
                 return "default";
@@ -39,6 +41,8 @@ function DailySwipes({ date, swipes = [], summary = {}, extra }) {
                 return "Half Day";
             case "LEAVE":
                 return "Leave";
+            case "OFF":
+                return "Off";
             case "ABSENT":
             default:
                 return "Absent";

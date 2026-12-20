@@ -11,6 +11,7 @@ const STATUS_META = {
     LEAVE: { label: "Leave", color: "#1677ff", tag: "processing" },
     ABSENT: { label: "Absent", color: "#ff4d4f", tag: "error" },
     HOLIDAY: { label: "Holiday", color: "#722ed1", tag: "purple" },
+    OFF: { label: "Off", color: "#8c8c8c", tag: "default" },
 };
 
 const formatDuration = (minutes = 0) => `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
@@ -60,6 +61,7 @@ function MyCalendarWidget() {
         { key: "HALF_DAY", value: stats.halfDays },
         { key: "LEAVE", value: stats.leaves },
         { key: "ABSENT", value: stats.absents },
+        { key: "OFF", value: stats.offs ?? 0 },
         { key: "HOLIDAY", value: monthHolidays.length },
     ];
 

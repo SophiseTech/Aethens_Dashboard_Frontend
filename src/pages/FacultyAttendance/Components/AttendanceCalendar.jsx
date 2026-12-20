@@ -29,6 +29,8 @@ function AttendanceCalendar({ month, records = [], holidays = [], getHoliday, on
                 return "processing";
             case "HOLIDAY":
                 return "purple";
+            case "OFF":
+                return "default";
             case "ABSENT":
             default:
                 return "default";
@@ -45,6 +47,8 @@ function AttendanceCalendar({ month, records = [], holidays = [], getHoliday, on
                 return "L";
             case "HOLIDAY":
                 return "H";
+            case "OFF":
+                return "O";
             case "ABSENT":
             default:
                 return "A";
@@ -71,6 +75,12 @@ function AttendanceCalendar({ month, records = [], holidays = [], getHoliday, on
                 {isHoliday ? (
                     <Badge
                         color="#722ed1"
+                        text={displayText}
+                        className="text-xs"
+                    />
+                ) : record?.attendanceType === "OFF" ? (
+                    <Badge
+                        color="#8c8c8c"
                         text={displayText}
                         className="text-xs"
                     />
@@ -114,6 +124,7 @@ function AttendanceCalendar({ month, records = [], holidays = [], getHoliday, on
                 <Tag color="processing">Leave (L)</Tag>
                 <Tag color="purple">Holiday (H)</Tag>
                 <Tag color="default">Absent (A)</Tag>
+                <Tag color="#8c8c8c">Off (O)</Tag>
             </div>
 
             {/* Calendar */}

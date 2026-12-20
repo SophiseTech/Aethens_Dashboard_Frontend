@@ -34,6 +34,7 @@ import userStore from "@stores/UserStore";
 import facultyAssignmentStore from "@stores/FacultyAssignmentStore";
 import { ROLES } from "@utils/constants";
 import StaffItemsPanel from "@components/StaffItemsPanel";
+import StaffOffDaysPanel from "@components/StaffOffDaysPanel";
 
 
 const { Title, Text } = Typography;
@@ -64,6 +65,7 @@ const StaffDetailsDrawer = ({
             <Row gutter={24}>
                 <Col xs={24} md={12}>
                     {user?._id && <StaffItemsPanel staffId={user._id} />}
+                    {user?._id && <StaffOffDaysPanel staffId={user._id} />}
                 </Col>
                 <Col xs={24} md={12}>
             <Card
