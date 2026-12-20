@@ -15,6 +15,7 @@ import {
   Alert,
   Divider,
   Spin,
+  Checkbox,
 } from 'antd';
 import { useEffect, useState } from 'react';
 import courseService from '@/services/Course';
@@ -68,12 +69,17 @@ function MigrateCourse({ student }) {
   const [paymentType, setPaymentType] = useState('single');
   const [courseFee, setCourseFee] = useState(null);
   const [regFee, setRegFee] = useState(3500);
+  // Admission (registration) fee was already paid on the current course. Checked by default.
+  // Completed course: not charged again. Not completed: the item stays on the new plan so the
+  // wallet refund of the paid amount pays it.
+  const [regFeeAlreadyPaid, setRegFeeAlreadyPaid] = useState(true);
   const [numberOfInstallments, setNumberOfInstallments] = useState(null);
   const [startDate, setStartDate] = useState(null);
   const [courseOutcome, setCourseOutcome] = useState(null);
   const [migrationNote, setMigrationNote] = useState('');
   const isCourseCompleted = courseOutcome === 'completed';
   const leavesUnfinished = courseOutcome === 'wrong_course' || courseOutcome === 'student_shift';
+  const regFeeWaived = regFeeAlreadyPaid && isCourseCompleted;
   const [discountAmount, setDiscountAmount] = useState(SINGLE_FEE_DISCOUNT);
 
   useEffect(() => {
@@ -128,6 +134,7 @@ function MigrateCourse({ student }) {
     setPaymentType('single');
     setCourseFee(null);
     setRegFee(3500);
+    setRegFeeAlreadyPaid(true);
     setNumberOfInstallments(null);
     setStartDate(null);
     setPendingFees(null);
@@ -152,7 +159,7 @@ function MigrateCourse({ student }) {
       center_id: student.details_id?.center_id || student.center_id,
       type: paymentType,
       total_course_fee: courseFee ?? selectedCourseData?.rate ?? 0,
-      reg_fee: regFee,
+      reg_fee: regFeeWaived ? 0 : regFee,
       isCourseCompleted,
     };
 
@@ -400,10 +407,18 @@ function MigrateCourse({ student }) {
                 {/* Registration Fee */}
                 <div>
                   <Text strong style={{ display: 'block', marginBottom: 6 }}>Registration Fee</Text>
+                  <Checkbox
+                    checked={regFeeAlreadyPaid}
+                    onChange={(e) => setRegFeeAlreadyPaid(e.target.checked)}
+                    style={{ marginBottom: 6 }}
+                  >
+                    Admission (registration) fee already paid
+                  </Checkbox>
                   <InputNumber
                     style={{ width: '100%' }}
                     placeholder="Registration fee"
-                    value={regFee}
+                    value={regFeeWaived ? 0 : regFee}
+                    disabled={regFeeWaived}
                     onChange={(val) => setRegFee(val)}
                     min={0}
                     prefix="₹"
