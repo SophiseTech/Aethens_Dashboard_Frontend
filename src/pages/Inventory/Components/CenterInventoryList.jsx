@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Flex, Input, Modal, Segmented, Table } from 'antd';
 import inventoryStore from '@stores/InventoryStore';
-import { groupByField } from '@utils/helper';
+import { getDiscount, groupByField } from '@utils/helper';
 import CustomInput from '@components/form/CustomInput';
 import CustomForm from '@components/form/CustomForm';
 import CustomSubmit from '@components/form/CustomSubmit';
@@ -73,6 +73,11 @@ function CenterInventoryList() {
     { title: 'Quantity', dataIndex: 'quantity', key: 'quantity' },
     { title: 'Rate (₹)', dataIndex: 'rate', key: 'rate' },
     { title: 'Discount (₹)', dataIndex: 'discount', key: 'discount' },
+    {
+      title: 'Price after discount (₹)',
+      key: 'price_after_discount',
+      render: (_, record) => getDiscount(Number(record.discount) || 0, Number(record.rate) || 0, 'fixed'),
+    },
     { title: 'Tax (%)', dataIndex: 'tax', key: 'tax' },
     {
       title: 'Action',
