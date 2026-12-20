@@ -41,6 +41,19 @@ class ReportService {
     }
   }
 
+  async getGstStudentsReport({ centerId }) {
+    try {
+      const response = await post('/v2/reports/students/gst', {
+        filters: { query: { center_id: centerId } }
+      })
+      if (!response || !response.data) throw new Error("An error occured. Please try again")
+
+      return response.data
+    } catch (error) {
+      handleError(error)
+    }
+  }
+
   async getOutstandingItemsReport({ centerId, role, itemTypeId, staffSearch, issuedBefore }) {
     try {
       const response = await post('/v2/reports/staff-items/outstanding', {

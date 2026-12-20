@@ -19,6 +19,13 @@ const REPORT_CATEGORIES = [
     path: '/manager/reports/students',
   },
   {
+    key: 'gst-students',
+    label: 'GST Students',
+    description: 'Students who have GST enabled, with their GSTIN and billing details.',
+    icon: <TeamOutlined className="text-2xl" />,
+    path: '/manager/reports/gst-students',
+  },
+  {
     key: 'staff-items',
     label: 'Staff Items',
     description: 'Devices and belongings issued to staff that are not yet returned.',

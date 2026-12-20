@@ -118,6 +118,7 @@ const getMenuConfig = (role) => {
       children: [
         { label: "Financial", key: "reports-financial", path: "/manager/reports/financial" },
         { label: "Students", key: "reports-students", path: "/manager/reports/students" },
+        { label: "GST Students", key: "reports-gst-students", path: "/manager/reports/gst-students" },
         { label: "Staff Items", key: "reports-staff-items", path: "/manager/reports/staff-items" },
       ],
     },
@@ -359,6 +360,7 @@ const getMenuConfig = (role) => {
       children: [
         { label: "Financial", key: "reports-financial", path: "/manager/reports/financial" },
         { label: "Students", key: "reports-students", path: "/manager/reports/students" },
+        { label: "GST Students", key: "reports-gst-students", path: "/manager/reports/gst-students" },
         { label: "Staff Items", key: "reports-staff-items", path: "/manager/reports/staff-items" },
       ],
     },
@@ -715,6 +717,12 @@ const getMenuConfig = (role) => {
       icon: <FileTextOutlined />,
       key: "reports-students",
       path: "/manager/reports/students",
+    },
+    {
+      label: "GST Student Reports",
+      icon: <FileTextOutlined />,
+      key: "reports-gst-students",
+      path: "/manager/reports/gst-students",
     },
     {
       label: "Staff Item Reports",

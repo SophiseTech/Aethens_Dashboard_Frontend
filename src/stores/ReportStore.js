@@ -127,6 +127,33 @@ const reportStore = create((set, get) => ({
       set({ loading: false });
     }
   },
+  gstStudents: [],
+  gstStudentsTotal: 0,
+  gstStudentsLoading: false,
+
+  getGstStudentsReport: async () => {
+    try {
+      set({ gstStudentsLoading: true, error: null });
+      const { user } = userStore.getState();
+      let center_id;
+      if (isGlobalUser(user)) {
+        center_id = centersStore.getState().selectedCenter;
+      }
+
+      const result = await reportService.getGstStudentsReport({ centerId: center_id });
+
+      set({
+        gstStudents: result?.students || [],
+        gstStudentsTotal: result?.total || 0,
+      });
+    } catch (error) {
+      handleError(error);
+      set({ error: error.message });
+    } finally {
+      set({ gstStudentsLoading: false });
+    }
+  },
+
   outstandingItems: [],
   outstandingItemsTotal: 0,
   outstandingItemsLoading: false,
