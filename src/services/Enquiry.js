@@ -72,6 +72,21 @@ class EnquiryService {
     }
   }
 
+  // Download the enquiries matching the list filters as an .xlsx blob (built on the server)
+  async downloadEnquiries(filters = {}) {
+    try {
+      const response = await post(
+        `/v3/enquiry/list/export`,
+        { filters },
+        { responseType: "blob" }
+      );
+      if (!response) throw new Error("An error occurred. Please try again");
+      return response;
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
   // Get single enquiry details
   async getEnquiryDetails(id) {
     try {

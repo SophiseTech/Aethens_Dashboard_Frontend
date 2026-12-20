@@ -1,5 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
-import { Alert, Segmented, Table, Tag, Tooltip, message } from "antd";
+import { Alert, Button, Segmented, Table, Tag, Tooltip, message } from "antd";
+import { DownloadOutlined } from "@ant-design/icons";
+import useCan from "@hooks/useCan";
 import { useNavigate, useLocation } from "react-router-dom";
 import enquiryStore from "@stores/EnquiryStore";
 import EnquiryDetailsDrawer from "@pages/Enquiries/Component/EnquiryDetailsDrawer";
@@ -25,9 +27,12 @@ function EnquiryList() {
     searchTotal,
     search,
     refresh,
-    setRefresh
+    setRefresh,
+    exporting,
+    downloadEnquiries,
   } = enquiryStore();
   const { user } = userStore();
+  const { can } = useCan();
   const { selectedCenter } = centersStore();
 
   const nav = useNavigate();
@@ -44,11 +49,14 @@ function EnquiryList() {
   // const [selectedView, setSelectedView] = useState("All");
   const [activeFilters, setActiveFilters] = useState({});
 
+  // Filters for the list and the Excel download, so both always show the same rows
+  const currentFilters = { ...activeFilters, stage: selectedView, centerId: selectedCenter };
+
   const fetchEnquiries = useCallback(() => {
     if (searchQuery) {
       search(10, { searchQuery }, currentPage);
     } else {
-      getEnquiries(10, currentPage, { ...activeFilters, stage: selectedView, centerId: selectedCenter });
+      getEnquiries(10, currentPage, currentFilters);
     }
   }, [searchQuery, getEnquiries, search, currentPage, selectedView, selectedCenter, activeFilters]);
 
@@ -254,8 +262,17 @@ function EnquiryList() {
             }}
           />
 
-          <div>
+          <div className="flex items-center justify-between">
             <p>Total Enquiries: <span className="font-bold">{total}</span></p>
+            {can("enquiry:export") && (
+              <Button
+                icon={<DownloadOutlined />}
+                loading={exporting}
+                onClick={() => downloadEnquiries(currentFilters)}
+              >
+                Download Excel
+              </Button>
+            )}
           </div>
 
           {otherCenters?.length > 0 && (

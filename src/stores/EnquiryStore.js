@@ -1,6 +1,8 @@
 import enquiryService from "@/services/Enquiry";
 import handleInternalError from "@utils/handleInternalError";
 import handleSuccess from "@utils/handleSuccess";
+import downloadBlob from "@utils/downloadBlob";
+import dayjs from "dayjs";
 import { create } from "zustand";
 
 const enquiryStore = create((set, get) => ({
@@ -14,6 +16,7 @@ const enquiryStore = create((set, get) => ({
   searchQuery: "",
   demoSlots: {},
   refresh: false,
+  exporting: false,
 
   // Fetch enquiries list with pagination
   getEnquiries: async (limit = 10, page = 1, filters = {}) => {
@@ -236,6 +239,22 @@ const enquiryStore = create((set, get) => ({
       handleInternalError(error);
     } finally {
       set({ loading: false });
+    }
+  },
+
+  // Download the filtered enquiry list as .xlsx; the file is built on the server
+  downloadEnquiries: async (filters = {}) => {
+    try {
+      set({ exporting: true });
+      const blob = await enquiryService.downloadEnquiries(filters);
+      if (!blob) return;
+
+      const stamp = dayjs().format("DD-MMM-YYYY");
+      downloadBlob(blob, `Enquiries-${stamp}.xlsx`);
+    } catch (error) {
+      handleInternalError(error);
+    } finally {
+      set({ exporting: false });
     }
   },
 
