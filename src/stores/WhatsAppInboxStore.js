@@ -12,6 +12,7 @@ import {
   getEnquiryHistory,
   searchLinkCandidates,
 } from "@/services/WhatsAppInbox";
+import { pushNotificationService } from "@/services/PushNotificationService";
 
 const LIST_PAGE_SIZE = 30;
 // Signed media links last 5 minutes on the server; refresh a little before that.
@@ -103,6 +104,9 @@ const useWhatsAppInboxStore = create((set, get) => ({
     }
     if (get().activeId === conversationId) return;
     set({ activeId: conversationId, thread: EMPTY_THREAD, threadLoading: true });
+    // Opening the chat clears its lines from the inbox notification even if it had no
+    // unread messages here (e.g. it was read on another device).
+    pushNotificationService.clearInboxConversation(conversationId);
     await get().refreshThread();
     set({ threadLoading: false });
   },
@@ -164,6 +168,7 @@ const useWhatsAppInboxStore = create((set, get) => ({
             : state.thread,
       }));
       await get().fetchUnread();
+      pushNotificationService.clearInboxConversation(conversationId, get().unread.messages);
     } catch (error) {
       set({ error });
     }

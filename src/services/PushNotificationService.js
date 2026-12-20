@@ -232,6 +232,20 @@ export const pushNotificationService = {
       return null;
     }
   },
+
+  // A WhatsApp inbox conversation was opened on this device: its lines leave the inbox
+  // notification (public/sw-push.js). `unreadCount` is the account's total unread
+  // messages when known; the worker works it out otherwise. Best effort: if the worker
+  // isn't reachable, the lines stay until the next open.
+  clearInboxConversation: async (conversationId, unreadCount) => {
+    if (!conversationId || !pushNotificationService.isPushSupported()) return;
+    try {
+      const registration = await getServiceWorkerRegistration(3000);
+      registration.active?.postMessage({ type: 'INBOX_CONVERSATION_READ', conversationId, unreadCount });
+    } catch {
+      // No active worker yet; nothing to clear.
+    }
+  },
 };
 
 export default pushNotificationService;
