@@ -55,22 +55,32 @@ function useStaffOffDays(staffId) {
         if (ok) setDefaultDraft(null);
     }, [saveDefault, staffId, month, defaultValue]);
 
-    // Two days save the week's exception. Clearing the picker removes it.
+    // A partial pick stays as a draft until a second day is chosen. Two days save the
+    // week's exception, and clearing a custom week removes it. The draft is dropped
+    // once the change settles, so the row then shows the stored value.
     const onWeekChange = useCallback(
         async (week, picked) => {
             const values = keepLast(picked);
             setWeekDraft((prev) => ({ ...prev, [week.weekStart]: values }));
 
-            if (values.length === OFF_DAYS_PER_WEEK && !sameDays(values, week.offDays)) {
-                await saveWeek(staffId, month, week.weekStart, values);
+            if (values.length === OFF_DAYS_PER_WEEK) {
+                if (!sameDays(values, week.offDays)) {
+                    await saveWeek(staffId, month, week.weekStart, values);
+                }
             } else if (values.length === 0 && week.isException) {
                 await clearWeek(staffId, month, week.weekStart);
+            } else if (values.length > 0) {
+                return; // partial pick: keep the draft
             }
-            // Drop the draft whether or not it saved, so the row shows the stored value
             clearDraft(setWeekDraft, week.weekStart);
         },
         [saveWeek, clearWeek, staffId, month]
     );
+
+    // Drafts belong to one staff member and month
+    useEffect(() => {
+        setWeekDraft({});
+    }, [staffId, month]);
 
     const weekValue = (week) => weekDraft[week.weekStart] ?? week.offDays;
 

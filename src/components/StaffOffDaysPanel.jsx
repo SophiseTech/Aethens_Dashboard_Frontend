@@ -55,6 +55,7 @@ const StaffOffDaysPanel = ({ staffId }) => {
                     style={{ minWidth: 220 }}
                     value={weekValue(week)}
                     options={WEEKDAY_OPTIONS}
+                    optionFilterProp="label"
                     disabled={!canManage || week.locked || saving}
                     onChange={(picked) => onWeekChange(week, picked)}
                     placeholder="Default days"
@@ -99,6 +100,7 @@ const StaffOffDaysPanel = ({ staffId }) => {
                         style={{ minWidth: 260 }}
                         value={defaultValue}
                         options={WEEKDAY_OPTIONS}
+                        optionFilterProp="label"
                         disabled={!canManage}
                         onChange={onDefaultChange}
                         placeholder="Pick two days"
