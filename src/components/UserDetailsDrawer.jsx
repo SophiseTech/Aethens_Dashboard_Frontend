@@ -55,8 +55,11 @@ const UserDetailsDrawer = ({
   const { user: loggedinUser } = useStore(userStore);
   const [profileImageLoading, setProfileImageLoading] = useState(false);
   const { openChat: openWhatsAppChat, loading: whatsAppChatLoading } = useStudentWhatsAppChat(user?._id);
+  // Student-detail views (student lists) pass student records that may not carry `role`;
+  // the server still rejects anyone who is not a student.
   const canOpenWhatsAppChat =
-    user?.role === ROLES.STUDENT && permissions.whatsappInbox.view.includes(loggedinUser?.role);
+    (isStudentDetail || user?.role === ROLES.STUDENT) &&
+    permissions.whatsappInbox.view.includes(loggedinUser?.role);
 
   const storeStudent = useStore(studentStore, (state) =>
     state.students?.find((s) => s._id === user?._id) ||
