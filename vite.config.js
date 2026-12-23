@@ -22,7 +22,7 @@ export default defineConfig({
 
       includeAssets: [
         "logo_small.jpeg",
-        "icons/launchericon-192x192.png"
+        "icons/launchericon_v2-512x512.png"
       ],
 
       manifest: {
@@ -56,17 +56,17 @@ export default defineConfig({
 
         icons: [
           {
-            src: "/icons/launchericon-192x192.png",
+            src: "/icons/launchericon_v2-192x192.png",
             sizes: "192x192",
             type: "image/png"
           },
           {
-            src: "/icons/launchericon-512x512.png",
+            src: "/icons/launchericon_v2-512x512.png",
             sizes: "512x512",
             type: "image/png"
           },
           {
-            src: "/icons/launchericon-512x512.png",
+            src: "/icons/launchericon_v2-512x512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable"
