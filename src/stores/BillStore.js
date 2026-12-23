@@ -277,6 +277,14 @@ const billStore = create((set, get) => ({
       set({ loading: false })
     }
   },
+  // Send list for the materials reminder dialog: { templateProblem, recipients }
+  previewMaterialReminder: async (payload) => {
+    return billService.previewMaterialReminder(payload)
+  },
+  // Queues the reminders; returns { campaignId, queued, skipped }
+  sendMaterialReminder: async (payload) => {
+    return billService.sendMaterialReminder(payload)
+  },
 }))
 
 export default billStore

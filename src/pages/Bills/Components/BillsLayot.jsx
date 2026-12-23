@@ -1,6 +1,7 @@
 import Chip from '@components/Chips/Chip'
 import BillsList from '@pages/Bills/Components/BillsList'
 import ExportBillsModal from '@pages/Bills/Components/ExportBillsModal'
+import MaterialReminderModal from '@pages/Bills/Components/MaterialReminderModal'
 import inventoryService from '@services/Inventory'
 import billStore from '@stores/BillStore'
 import materialStore from '@stores/MaterialsStore'
@@ -8,7 +9,8 @@ import userStore from '@stores/UserStore'
 import { formatDate } from '@utils/helper'
 import { BILL_STATUS, BILL_STATUS_TAGS, CANCELLED_BILL_STATUSES } from '@utils/constants'
 import permissions from '@utils/permissions'
-import { Empty, Tag } from 'antd'
+import { Button, Empty, Tag } from 'antd'
+import { SendOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import debounce from 'lodash/debounce'
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react'
@@ -108,6 +110,7 @@ function BillsLayot({ bills, loading, total, onLoadMore }) {
   const [materials, setMaterials] = useState([])
   const [materialsLoading, setMaterialsLoading] = useState(false)
   const [materialsHasMore, setMaterialsHasMore] = useState(true)
+  const [remindOpen, setRemindOpen] = useState(false)
   const searchQueryRef = useRef('')
   const lastRefKeyRef = useRef(0)
   const isFetchingRef = useRef(false)
@@ -260,11 +263,18 @@ function BillsLayot({ bills, loading, total, onLoadMore }) {
           <div>
             <Tag color='orange'>{total} bills</Tag>
           </div>
-          {permissions.bills?.export?.includes(user?.role) && (
-            <div>
-              <ExportBillsModal />
-            </div>
-          )}
+          <div className='flex gap-2'>
+            {permissions.material_reminder.send.includes(user?.role) && (
+              <Button size='small' icon={<SendOutlined />} onClick={() => setRemindOpen(true)}>
+                Remind
+              </Button>
+            )}
+            {permissions.bills?.export?.includes(user?.role) && (
+              <div>
+                <ExportBillsModal />
+              </div>
+            )}
+          </div>
         </div>
         <BillsList
           bills={formattedBills}
@@ -285,6 +295,7 @@ function BillsLayot({ bills, loading, total, onLoadMore }) {
         :
         <Outlet context={{ bills, editBill, id, deleteBill, editMaterials: editMaterialsByBillId }} />
       }
+      {remindOpen && <MaterialReminderModal onClose={() => setRemindOpen(false)} />}
     </div>
   )
 }
