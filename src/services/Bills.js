@@ -122,6 +122,28 @@ class BillServices {
     }
   }
 
+  // payload: { center_id } → { templateProblem, recipients }
+  async previewMaterialReminder(payload = {}) {
+    try {
+      const response = await post(`/bills/materials-reminder/preview`, payload)
+      if (!response || !response.data) throw new Error("An error occurred. Please try again")
+      return response.data
+    } catch (error) {
+      handleError(error)
+    }
+  }
+
+  // payload: { center_id, includeAll, studentIds } — studentIds: the checked rows in the dialog
+  async sendMaterialReminder(payload) {
+    try {
+      const response = await post(`/bills/materials-reminder`, payload)
+      if (!response || !response.data) throw new Error("An error occurred. Please try again")
+      return response.data
+    } catch (error) {
+      handleError(error)
+    }
+  }
+
   async exportBills({ dateRange, centerIds, selectedFields, status, subject }) {
     try {
       const response = await post(`/bills/export`, {

@@ -1,14 +1,19 @@
-import { Card, Row, Col, Statistic, Divider, Tag, Tooltip, Progress } from 'antd';
+import { useState } from 'react';
+import { Button, Card, Row, Col, Statistic, Divider, Tag, Tooltip, Progress } from 'antd';
 import {
     ArrowUpOutlined,
     BookOutlined,
     ToolOutlined,
     InfoCircleOutlined,
+    SendOutlined,
 } from '@ant-design/icons';
 import billStore from '@stores/BillStore';
+import userStore from '@stores/UserStore';
 import { useStore } from 'zustand';
 import { useNavigate } from 'react-router-dom';
 import EnrolledStudentsCard from '@pages/Dashboard/ManagerWidgets/EnrolledStudentsCard';
+import MaterialReminderModal from '@pages/Bills/Components/MaterialReminderModal';
+import permissions from '@utils/permissions';
 
 const fmt = (val) =>
     new Intl.NumberFormat('en-IN', {
@@ -25,7 +30,10 @@ const DANGER = '#c0392b';
 
 function FinancialSummary() {
     const { summary } = useStore(billStore);
+    const { user } = useStore(userStore);
     const navigate = useNavigate();
+    const [remindOpen, setRemindOpen] = useState(false);
+    const canRemind = permissions.material_reminder.send.includes(user?.role);
 
     const totalResult = summary?.totalResult || {};
     const totalSplit = summary?.totalSplit || {};
@@ -290,6 +298,16 @@ function FinancialSummary() {
                                             {fmt(lifetimeDue.dueMaterials)}
                                         </div>
                                     </div>
+                                    {canRemind && (
+                                        <Button
+                                            size="small"
+                                            icon={<SendOutlined />}
+                                            className="ml-auto"
+                                            onClick={(e) => { e.stopPropagation(); setRemindOpen(true); }}
+                                        >
+                                            Remind
+                                        </Button>
+                                    )}
                                 </div>
                             </Tooltip>
                         </Col>
@@ -297,6 +315,7 @@ function FinancialSummary() {
                 </>
             ) : null}
 
+            {remindOpen && <MaterialReminderModal onClose={() => setRemindOpen(false)} />}
         </Card>
     );
 }

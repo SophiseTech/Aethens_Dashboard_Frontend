@@ -191,6 +191,10 @@ const permissions = {
   fee_reminder: {
     send: [ROLES.ADMIN, ROLES.MANAGER, ROLES.OPERATIONS_MANAGER, ROLES.ACADEMIC_MANAGER]
   },
+  // Materials reminders (unpaid material bills) — same roles as fee reminders (server enforces)
+  material_reminder: {
+    send: [ROLES.ADMIN, ROLES.MANAGER, ROLES.OPERATIONS_MANAGER, ROLES.ACADEMIC_MANAGER]
+  },
   // Managers see their own center's chats; the server enforces this per conversation.
   whatsappInbox: {
     view: [ROLES.ADMIN, ROLES.MANAGER, ROLES.OPERATIONS_MANAGER]
