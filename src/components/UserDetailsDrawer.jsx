@@ -26,6 +26,7 @@ import {
   EnvironmentOutlined,
   LoadingOutlined,
   ReloadOutlined,
+  WhatsAppOutlined,
 } from "@ant-design/icons";
 import { formatDate, calculateAge } from "@utils/helper"; // Your date formatting utility
 import CustomImageUploadWithCrop from "@components/form/CustomImageUploadWithCrop"; // Added import
@@ -37,6 +38,7 @@ import DrawerActionButtons from "@components/DrawerActionButtons";
 import userStore from "@stores/UserStore";
 import PropTypes from "prop-types";
 import permissions from "@utils/permissions";
+import useStudentWhatsAppChat from "@hooks/useStudentWhatsAppChat";
 
 const { Title, Text } = Typography;
 
@@ -52,6 +54,9 @@ const UserDetailsDrawer = ({
   const { editUser } = useStore(studentStore);
   const { user: loggedinUser } = useStore(userStore);
   const [profileImageLoading, setProfileImageLoading] = useState(false);
+  const { openChat: openWhatsAppChat, loading: whatsAppChatLoading } = useStudentWhatsAppChat(user?._id);
+  const canOpenWhatsAppChat =
+    user?.role === ROLES.STUDENT && permissions.whatsappInbox.view.includes(loggedinUser?.role);
 
   const storeStudent = useStore(studentStore, (state) =>
     state.students?.find((s) => s._id === user?._id) ||
@@ -420,6 +425,18 @@ const UserDetailsDrawer = ({
                               {user?.phone_alt}
                             </Text>
                           </Flex>
+                          {canOpenWhatsAppChat && (
+                            <Button
+                              size="small"
+                              icon={<WhatsAppOutlined />}
+                              loading={whatsAppChatLoading}
+                              disabled={!user?.phone}
+                              onClick={openWhatsAppChat}
+                              title="Open WhatsApp chat in a new window"
+                            >
+                              WhatsApp chat
+                            </Button>
+                          )}
                         </Flex>
                       </Col>
                     </>

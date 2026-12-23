@@ -7,6 +7,7 @@ import {
   sendMedia,
   sendTemplate,
   linkConversation,
+  getStudentConversation,
   getMediaUrl,
   getUnreadCount,
   getEnquiryHistory,
@@ -211,6 +212,12 @@ const useWhatsAppInboxStore = create((set, get) => ({
       await get().refreshThread();
       get().fetchConversations({ silent: true });
     }
+  },
+
+  // Id of the student's WhatsApp thread, for the profile's "open chat" link
+  getStudentConversationId: async (studentId) => {
+    const { conversationId } = await getStudentConversation(studentId);
+    return conversationId;
   },
 
   linkConversation: async (payload) => {

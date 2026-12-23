@@ -56,6 +56,12 @@ export async function getEnquiryHistory(enquiryId, before) {
   return res.data;
 }
 
+// Returns { conversationId } for the student's thread (created empty if none yet)
+export async function getStudentConversation(studentId) {
+  const res = await get(`${BASE}/students/${studentId}/conversation`);
+  return res.data;
+}
+
 export async function searchLinkCandidates(search) {
   const res = await get(`${BASE}/link-candidates?search=${encodeURIComponent(search)}`);
   return res.data;
